@@ -1,0 +1,22 @@
+{
+  "name": "جاهز: تدريب فحص السواقة",
+  "short_name": "جاهز",
+  "description": "لعبة محاكاة للتدريب على الفحص العملي لرخصة السواقة في الأردن، ميدان شفا بدران.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#0a2a66",
+  "theme_color": "#0a2a66",
+  "categories": ["games", "education"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
