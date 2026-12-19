@@ -1,0 +1,53 @@
+name: build-apk
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/apk.yml', 'index.html', 'manifest.json']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build APK
+        run: |
+          sleep 60
+          [ -f jahiz.keystore ] || keytool -genkeypair -keystore jahiz.keystore -alias jahiz -keyalg RSA -keysize 2048 -validity 10000 -storepass jahiz123 -keypass jahiz123 -dname "CN=Jahiz, O=Jahiz, C=JO"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" > /dev/null
+          mkdir -p /tmp/bw && cd /tmp/bw
+          npm init -y > /dev/null && npm i @bubblewrap/core@1.28.1 --silent
+          cat > build.js <<'EOF'
+          const {TwaManifest, TwaGenerator, ConsoleLog} = require('@bubblewrap/core');
+          (async () => {
+            const m = await TwaManifest.fromWebManifest('https://mohammadmaridi11-collab.github.io/jahiz/manifest.json');
+            m.packageId = 'io.github.mohammadmaridi11.jahiz';
+            m.launcherName = 'جاهز';
+            m.orientation = 'landscape';
+            m.display = 'fullscreen';
+            m.appVersionCode = Number(process.env.VC);
+            m.appVersionName = process.env.VC + '.0';
+            m.signingKey = {path: 'jahiz.keystore', alias: 'jahiz'};
+            await new TwaGenerator().createTwaProject('./twa', m, new ConsoleLog('jahiz'));
+          })().catch(e => { console.error(e); process.exit(1); });
+          EOF
+          VC=${{ github.run_number }} node build.js
+          cd twa && chmod +x gradlew && ./gradlew assembleRelease --no-daemon -q
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/aligned.apk
+          "$BT/apksigner" sign --ks "$GITHUB_WORKSPACE/jahiz.keystore" --ks-pass pass:jahiz123 --key-pass pass:jahiz123 --ks-key-alias jahiz --out "$GITHUB_WORKSPACE/jahiz.apk" /tmp/aligned.apk
+      - name: Save APK
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add jahiz.apk jahiz.keystore
+          git commit -m "build jahiz.apk" || exit 0
+          git pull --rebase -q
+          git push
