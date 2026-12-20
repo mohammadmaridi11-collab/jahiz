@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>جاهز: تدريب فحص السواقة</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a2a66">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-180.png">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<title>جاهز: تدريب ميدان الترخيص</title>
 <meta name="claude:search" content="لعبة سواقة ثلاثية الأبعاد بالمتصفح، بتسوق فيها من جوا السيارة بستيرينج بتلفّه بإصبعك، داخل ميدان ترخيص محاط بحيطان بيضا ومسار على شكل حدوة وأرصفة صفرا وسودا. بتمر على محطات الفحص العملي: الانطلاق بالغماز، شاخصة قف، الطلوع والاصطفاف، وبتطلعلك نتيجة وأخطاء مشروحة. محاكي قيادة ونموذج أولي لتطبيق تدريب على فحص السواقة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
@@ -48,7 +49,7 @@ body.narrow #sens{bottom:calc(212px + env(safe-area-inset-bottom))}
 #task small{display:block;color:var(--y);font-weight:700;font-size:11px;line-height:1.3}
 #task b{font-size:13.5px;line-height:1.35;font-weight:700;display:block}
 #score,#speed{text-align:center;font-weight:900}
-#speed{display:none}body.outside #speed{display:block}
+#speed{display:block}
 #score small,#speed small{display:block;font-size:10px;color:#9fb0c3;font-weight:700}
 #score span{font-size:15px;color:var(--y)}#speed span{font-size:15px}
 #speed.fast span{color:var(--r)}
@@ -89,6 +90,7 @@ body.narrow #sens{bottom:calc(212px + env(safe-area-inset-bottom))}
 #side{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(min(160px,var(--LW) * .38) + 22px + env(safe-area-inset-bottom));display:flex;gap:6px;direction:ltr}
 #side .b{width:46px;height:40px}
 #cam{position:fixed;right:10px;top:calc(var(--sw) / 1.6 + 18px);width:56px;height:34px;font-size:12px;border-radius:10px;z-index:2}
+#redo{position:fixed;right:72px;top:calc(var(--sw) / 1.6 + 18px);width:56px;height:34px;font-size:12px;border-radius:10px;z-index:2}body.outside #redo{top:10px}
 body.outside #cam{top:10px}
 #side .ind{color:var(--y);box-shadow:inset 0 0 0 2px rgba(255,200,61,.55)}
 #side .ind svg{width:24px;height:24px;fill:currentColor}
@@ -125,7 +127,7 @@ body.outside #cam{top:10px}
   <button class="b" id="mirr" aria-label="تعديل المرايات"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="9" rx="3"/><path d="M16 11h5M19 9l2 2-2 2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
   <button class="b" id="belt" aria-label="الحزام"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.6"/><path d="M8 9h8l1 7h-2l-.5 6h-5L9 16H7z" opacity=".55"/><path d="M15.8 8.2 7.4 18.6l1.6 1.2 8.4-10.4z"/></svg></button>
 </div>
-<button class="b" id="cam">كاميرا</button>
+<button class="b" id="cam">كاميرا</button><button class="b" id="redo" aria-label="أعد الامتحان من الأول">↺ أعد</button>
 
 <style>
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(14,26,43,.5),rgba(14,26,43,.92));padding:16px;z-index:5}
@@ -162,29 +164,41 @@ body.outside #cam{top:10px}
 .bar i{display:block;height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}.bar u{display:block;height:100%;background:#2ecc71;text-decoration:none}
 .bar.weak span,.bar.weak em{color:#ff8a7e;font-weight:900}.bar.weak u{background:#e74c3c}.bar em{font-style:normal;text-align:end}
 .ai2{background:#7c5cff;color:#fff;font-size:17px}
-#coach{position:absolute;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));left:calc(min(160px,var(--LW) * .38) + 28px);right:300px;transform:translateY(8px);opacity:0;transition:.3s;background:rgba(92,62,230,.93);color:#fff;border-radius:14px;padding:8px 14px;width:auto;font-weight:700;font-size:14px;text-align:start;line-height:1.45;z-index:3}
-#coach.on{opacity:1;transform:none}#coach b{display:block;color:#e2dbff;font-size:12px}
+#coach{position:absolute;top:auto;bottom:10px;left:50%;right:auto;max-width:min(360px,34vw);font-size:12px!important;padding:6px 11px!important;transform:translate(-50%,-6px);opacity:0;transition:.3s;background:rgba(92,62,230,.93);color:#fff;border-radius:14px;padding:8px 14px;width:auto;font-weight:700;font-size:14px;text-align:start;line-height:1.45;z-index:3}
+#coach.on{opacity:.95;transform:translate(-50%,0)}#coach b{display:block;color:#e2dbff;font-size:12px}
 #rpbox{position:fixed;inset:0;pointer-events:none;z-index:6}#rpbox[hidden]{display:none}
 .rpb{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(10,18,30,.85);border-radius:18px;padding:12px 18px;text-align:center;max-width:92vw;pointer-events:auto}
 .rpb span{display:block;color:#ff6b5b;font-weight:900;font-size:13px}.rpb b{display:block;font-size:20px}.rpb small{display:block;color:#c9d4e0;font-size:14px;margin:4px 0 8px}
 .rpb button{border:0;border-radius:12px;background:var(--y);color:#10202f;font:900 15px Cairo,sans-serif;padding:8px 16px;min-height:44px;cursor:pointer}
+#walkbox{position:fixed;inset:0;z-index:7;pointer-events:none}#walkbox[hidden]{display:none}
+#wfade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .35s}
+#wcap{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(10,18,30,.8);color:#fff;font:900 17px Cairo,sans-serif;padding:9px 18px;border-radius:14px;max-width:70vw;text-align:center;line-height:1.5}
+#wcap small{display:block;font-weight:700;font-size:13px;color:#ffd66b}
+#wskip{position:absolute;top:12px;left:12px;pointer-events:auto;border:0;border-radius:12px;background:rgba(255,255,255,.9);color:#10202f;font:900 14px Cairo,sans-serif;padding:8px 14px;min-height:44px;cursor:pointer}
+#wjoy{position:absolute;left:28px;bottom:28px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);pointer-events:auto;touch-action:none}
+#wjoy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 10px #0005}
+#wkeys{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font:700 13px Cairo,sans-serif;text-shadow:0 1px 3px #000}
+@media (pointer:coarse){#wkeys{display:none}}
 #cutbox{position:fixed;inset:0;z-index:7;pointer-events:none}#cutbox[hidden]{display:none}#cutfade{position:absolute;inset:0;background:#000;opacity:0}
 #cutcap{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(10,18,30,.78);color:#fff;font:900 18px Cairo,sans-serif;padding:10px 18px;border-radius:14px;max-width:86vw;text-align:center}
 #cutskip{position:absolute;top:12px;left:12px;pointer-events:auto;border:0;border-radius:12px;background:rgba(255,255,255,.9);color:#10202f;font:900 15px Cairo,sans-serif;padding:8px 16px;min-height:44px;cursor:pointer}
-body.cut #ctl,body.cut #side,body.cut #top,body.cut .mf,body.cut #cam,body.cut #sens{visibility:hidden}
+body.cut #ctl,body.cut #side,body.cut #top,body.cut .mf,body.cut #cam,body.cut #sens,body.cut #redo,body.cut #coach,body.cut #toast{visibility:hidden}
 body:has(#rpbox:not([hidden])) #ctl,body:has(#rpbox:not([hidden])) #side,body:has(#rpbox:not([hidden])) #top,body:has(#rpbox:not([hidden])) .mf{visibility:hidden}
 </style>
 <div class="ov" id="intro">
   <div class="card">
     <h1>تدرّب على <em>منطقة الترخيص</em></h1>
-    <p>إنت قاعد ورا الستيرينج بساحة مركز الترخيص، وبتطلع على شوارع منطقة الفحص المرسومة من صورة القمر الصناعي. الفاحص بيحكيلك شو تعمل، والأسهم الخضرا على الشارع بتوريك وين تروح. معك المرايات الثلاث وحساسات بتقيسلك المسافة.</p>
+    <p>بتوصل مركز الترخيص مشي، بتدخل المبنى وبتاخد دورك عند الشباك، وبعدين بتطلع للسيارة الصفرا مع الفاحص. الشوارع مرسومة من صورة القمر الصناعي ومن فيديو حقيقي للفحص. الفاحص بيحكيلك شو تعمل، والأسهم الخضرا على الشارع بتوجّهك.</p>
     <ol>
-      <li>اربط الحزام، ظبّط المرايات، نزّل الهاند بريك، حطّ D وانطلق بالغماز</li>
+      <li>اربط الحزام، ظبّط المرايات، نزّل الهاند بريك، حطّ D وانطلق</li>
       <li>لفّ حوالين الجزيرة بالساحة</li>
       <li>الصفّة ريوس بين الكونات</li>
       <li>البوابة: وقوف وأولوية ولفّة يسار</li>
       <li>المفرق والطلوع</li>
       <li>لآخر الشارع والدوران الثلاثي</li>
+      <li>الصفّة على اليمين (انتبه ليافطة ممنوع الوقوف)</li>
+      <li>الوقوف على أول التقاطع واللفّة يمين</li>
+      <li>اقرأ اليافطات: مش كل لفّة بيطلبها الفاحص مسموحة</li>
     </ol>
     <div id="last" hidden></div>
     <label class="nm">اسمك (بيطلع على ورقة النتيجة)<input id="pname" maxlength="30" placeholder="مثلاً: محمد أحمد" autocomplete="name"></label>
@@ -195,6 +209,7 @@ body:has(#rpbox:not([hidden])) #ctl,body:has(#rpbox:not([hidden])) #side,body:ha
     <p class="note">نموذج أولي للعرض. الشوارع مرسومة تقريبياً من صورة القمر الصناعي لمنطقة فحص شفا بدران، والمسار والقواعد تقريبية ومش رسمية.</p>
   </div>
 </div>
+<div id="walkbox" hidden><div id="wfade"></div><div id="wcap"></div><button id="wskip">تخطّى للسواقة ⏭</button><div id="wjoy"><i></i></div><div id="wkeys">امشِ بالأسهم أو WASD</div></div>
 <div id="cutbox" hidden><div id="cutfade"></div><div id="cutcap"></div><button id="cutskip">تخطّي</button></div>
 <div id="rpbox" hidden><div class="rpb"><span>إعادة بالحركة البطيئة ×0.35</span><b id="rpTitle"></b><small id="rpText"></small><button id="rpBack">رجوع للنتيجة</button></div></div>
 <div class="ov" id="res" hidden>
@@ -205,11 +220,11 @@ body:has(#rpbox:not([hidden])) #ctl,body:has(#rpbox:not([hidden])) #side,body:ha
     <p id="rverdict"></p>
     <div class="ai"><b class="aih">تحليل المدرّب الذكي</b><div id="bars"></div><p id="plan"></p><button class="go ai2" id="drill" hidden>ابدأ التمرين المخصص</button><p id="trend" class="note"></p></div>
     <ul id="mist"></ul>
-    <button class="go" id="again">جولة جديدة</button>
+    <button class="go" id="again">أعد الامتحان هلأ</button>
   </div>
 </div>
 
-<script src="three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -285,6 +300,10 @@ const ROADS = {
   sw: [P(0, 1335), P(120, 1345), P(200, 1380), P(232, 1425)]
 };
 const RHW = 4.5; // road half width
+// side street with a no-entry sign: first right on the diagonal road after J2 (station 9)
+const NX = (() => { const a = ROADS.diag[4], b = ROADS.diag[5], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], r = [-u[1], u[0]], m = [a[0] + u[0] * 40, a[1] + u[1] * 40];
+  return { m, u, r, end: [m[0] + r[0] * 58, m[1] + r[1] * 58] }; })();
+ROADS.nx = [NX.m, [NX.m[0] + NX.r[0] * 30, NX.m[1] + NX.r[1] * 30], NX.end];
 // compound (licensing centre), shifted a little east of the main road
 const CMP = [P(410, 790), P(650, 830), P(735, 1000), P(705, 1046), P(404, 905)];
 const GATE = { a: P(407.5, 842), b: P(406, 876) };            // opening in the west wall
@@ -391,8 +410,12 @@ const JUNC = [];
 }
 // centre dashes (skipped near junctions)
 function dashLine(L) { const R = resample(L, 3); for (let i = 0; i < R.length - 1; i += 2) { const a = R[i], b = R[i + 1]; const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (JUNC.some(([x, z]) => Math.hypot(x - mx, z - mz) < 11)) continue; const g = new THREE.PlaneGeometry(.16, Math.hypot(b[0] - a[0], b[1] - a[1])); g.rotateX(-Math.PI / 2); g.rotateY(Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); g.translate(mx, rampH(mx, mz) + .08, mz); addG('mark', g); } }
-for (const name of ['main', 'diag', 'r5', 'east', 'ne', 'west', 'sw']) dashLine(ROADS[name]);
-// stop line at the gate exit
+for (const name of ['main', 'diag', 'r5', 'east', 'ne', 'west', 'sw', 'nx']) dashLine(ROADS[name]);
+// stop line at the gate exit + the yellow stop box behind it (stopping anywhere inside the box counts)
+{ const z0 = Math.min(GATE.a[1], GATE.b[1]) + .6, z1 = Math.max(GATE.a[1], GATE.b[1]) - .6, x0 = (GATE.a[0] + GATE.b[0]) / 2 - 1.2, x1 = x0 + 10.4, w = .3;
+  const strip = (cx, cz, sx, sz) => { const g = new THREE.PlaneGeometry(sx, sz); g.rotateX(-Math.PI / 2); g.translate(cx, .095, cz); scene.add(new THREE.Mesh(g, yelM)); };
+  strip((x0 + x1) / 2, z0, x1 - x0, w); strip((x0 + x1) / 2, z1, x1 - x0, w); strip(x1, (z0 + z1) / 2, w, z1 - z0);
+  for (let k = 1; k < 9; k++) { const t = k / 9, g = new THREE.PlaneGeometry(.22, 3.2); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 4); g.translate(x0 + 1 + (x1 - x0 - 2) * .5, .094, z0 + (z1 - z0) * t); scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: .45, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))); } }
 { const [ax, az] = GATE.a, [bx, bz] = GATE.b; const g = new THREE.PlaneGeometry(.5, Math.hypot(bx - ax, bz - az)); g.rotateX(-Math.PI / 2); g.rotateY(Math.atan2(-(bx - ax), -(bz - az))); g.translate((ax + bx) / 2 - 1.2, .09, (az + bz) / 2); addG('mark', g); }
 flush('mark', markM, false);
 // yellow hill line (across the uphill lane)
@@ -489,6 +512,7 @@ const stopTex = canvasTex(256, 256, () => {}), adTex = canvasTex(1024, 512, () =
   const face = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 4.4), new THREE.MeshBasicMaterial({ map: adTex })); face.position.set(0, 7.4, .16); g.add(face);
 }
 function drawTextTextures() {
+  if (window._drawAds) window._drawAds();
   let g = adTex.image.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 512); g.fillStyle = '#ffc73d'; g.fillRect(0, 0, 1024, 140);
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
@@ -524,6 +548,31 @@ const RI_GATE = route.length; route.push(yp(14, 6), yp(4, 8), [GM0[0] + 6, GM0[1
 route.push(...offsetLine([GATE_OUT, P(372, 880), ...mainS.slice(1), J1], LANE));
 route.push(...offsetLine([J1, ...ROADS.diag.slice(1, 4)], LANE));
 route.push(...offsetLine(r5.slice(0, -1).concat([[R5END[0] - R5DIR[0] * 6, R5END[1] - R5DIR[1] * 6]]), LANE));
+
+// ---------- stations 7-8: no-parking zone on the way back, stop line at the junction ----------
+const NPA = ROADS.r5[4], NPB = ROADS.r5[3];                     // heading back north: from (760,1400) to (745,1270)
+const NPL = Math.hypot(NPB[0] - NPA[0], NPB[1] - NPA[1]), NPU = [(NPB[0] - NPA[0]) / NPL, (NPB[1] - NPA[1]) / NPL], NPR = [-NPU[1], NPU[0]];
+const NP0 = 10, NP1 = 40;                                       // no-parking stretch (metres along the way back)
+const npS = (x, z) => [(x - NPA[0]) * NPU[0] + (z - NPA[1]) * NPU[1], (x - NPA[0]) * NPR[0] + (z - NPA[1]) * NPR[1]];
+const JS0 = J2, JSU = (() => { const b = ROADS.r5[1], l = Math.hypot(b[0] - J2[0], b[1] - J2[1]); return [(b[0] - J2[0]) / l, (b[1] - J2[1]) / l]; })();
+const JSTOP = 8;                                                 // stop line: metres from the junction centre along r5
+const jsD = (x, z) => [(x - JS0[0]) * JSU[0] + (z - JS0[1]) * JSU[1], -(x - JS0[0]) * JSU[1] + (z - JS0[1]) * JSU[0]];
+{
+  // yellow kerb line along the no-parking stretch + the sign (blue circle, red ring and cross)
+  for (let t = NP0; t < NP1; t += 1.6) { const x = NPA[0] + NPU[0] * (t + .4) + NPR[0] * (RHW - .25), z = NPA[1] + NPU[1] * (t + .4) + NPR[1] * (RHW - .25); const g = new THREE.PlaneGeometry(.18, .9); g.rotateX(-Math.PI / 2); g.rotateY(Math.atan2(NPU[0], NPU[1])); g.translate(x, .1, z); addG('npl', g); }
+  flush('npl', yelM, false);
+  const npTex = canvasTex(256, 256, g => { g.clearRect(0, 0, 256, 256); g.fillStyle = '#c8102e'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill(); g.fillStyle = '#1f5fb4'; g.beginPath(); g.arc(128, 128, 98, 0, 7); g.fill();
+    g.strokeStyle = '#c8102e'; g.lineWidth = 24; g.beginPath(); g.moveTo(60, 60); g.lineTo(196, 196); g.moveTo(196, 60); g.lineTo(60, 196); g.stroke(); });
+  const pole = mat(0x9aa0a6, { metalness: .4, roughness: .4 });
+  for (const t of [NP0 - 1, (NP0 + NP1) / 2]) { const x = NPA[0] + NPU[0] * t + NPR[0] * (RHW + .8), z = NPA[1] + NPU[1] * t + NPR[1] * (RHW + .8);
+    box(.09, 2.5, .09, pole, x, 1.25, z); const sg = new THREE.Mesh(new THREE.CircleGeometry(.42, 28), new THREE.MeshBasicMaterial({ map: npTex, transparent: true })); sg.position.set(x, 2.45, z); sg.rotation.y = Math.atan2(-NPU[0], -NPU[1]); scene.add(sg);
+    const bk = new THREE.Mesh(new THREE.CircleGeometry(.42, 28), mat(0x9aa0a6)); bk.position.set(x + NPU[0] * .01, 2.45, z + NPU[1] * .01); bk.rotation.y = Math.atan2(NPU[0], NPU[1]); scene.add(bk); }
+  // stop line across the lane coming back to the junction
+  { const cx = JS0[0] + JSU[0] * JSTOP + JSU[1] * 2.25, cz = JS0[1] + JSU[1] * JSTOP - JSU[0] * 2.25; const g = new THREE.PlaneGeometry(4.3, .45); g.rotateX(-Math.PI / 2); g.rotateY(Math.atan2(JSU[0], JSU[1])); g.translate(cx, .1, cz); addG('jsl', g); flush('jsl', markM, false); }
+}
+// the guide arrows continue: back along r5, then right at the junction
+route.push(...offsetLine([[R5END[0] - R5DIR[0] * 8, R5END[1] - R5DIR[1] * 8], ...ROADS.r5.slice(0, -1).reverse()], LANE));
+route.push(...offsetLine(ROADS.diag.slice(3), LANE));
 const chev = (() => { const s = new THREE.Shape(); s.moveTo(0, .9); s.lineTo(.9, -.2); s.lineTo(.9, -.75); s.lineTo(0, .35); s.lineTo(-.9, -.75); s.lineTo(-.9, -.2); s.closePath(); const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2);
   const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0x2ee07a, transparent: true, opacity: .8, depthWrite: false }), 14); m.frustumCulled = false; scene.add(m); return m; })();
 const chevD = new THREE.Object3D();
@@ -536,7 +585,7 @@ function updateGuide(ri) {
     }
     chevD.updateMatrix(); chev.setMatrixAt(k, chevD.matrix);
   }
-  chev.instanceMatrix.needsUpdate = true;
+  chev.instanceMatrix.needsUpdate = true; chev.visible = S.task !== 8;
 }
 
 // ---------- cars ----------
@@ -602,7 +651,7 @@ function makeCar(color, kind = 'sedan', taxi = false) {
   for (const [side, x] of [['l', -.8], ['r', .8]]) { const m = new THREE.MeshBasicMaterial({ color: 0x5a3a10 }); ind[side] = m; add(new THREE.BoxGeometry(.14, .07, .05), m, x, .62, fz - .01); add(new THREE.BoxGeometry(.14, .07, .05), m, x, .66, rz + .01); add(new THREE.BoxGeometry(.04, .05, .1), m, x * 1.27, kind === 'suv' ? 1.11 : .99, -.78); }
   g.userData = { ind, ext, wheels, hoodIn }; g.rotation.order = 'YXZ'; scene.add(g); return g;
 }
-const car = makeCar(0xf2f2f0);
+const car = makeCar(0xf5c400);
 const aiPathN = offsetLine(ROADS.main.slice().reverse(), LANE, 2), aiPathS = offsetLine(ROADS.main, LANE, 2);
 function pathLen(p) { let s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return s; }
 const diagF = offsetLine(ROADS.diag, LANE, 2), diagB = offsetLine(ROADS.diag.slice().reverse(), LANE, 2);
@@ -615,30 +664,299 @@ const AIS = [[yardLoop, 120, 3.6, 0xf4f4f2, 'sedan', false, 'learn'], [yardLoop,
     return { path, cum: pathLen(path), car: c, s: s0, v: v0, s0, v0, road: path === aiPathN || path === aiPathS ? 'main' : learn ? 'yard' : 'diag' }; });
 for (const [t, v, h] of [[52, 17, 0], [58, 17, 0], [64, 17, 0], [-4, 19, 1], [2, 21, 1]]) { const x = YA[0] + YU[0] * t + YN[0] * v, z = YA[1] + YU[1] * t + YN[1] * v; const p = makeCar([0xd9d9d6, 0x1d2025, 0xf0f0ee, 0x6d737a, 0x8c1d1d][(t + 60) % 5], ['sedan', 'suv', 'hatch'][(t + 60) % 3]); p.position.set(x, 0, z); p.rotation.y = Math.atan2(YN[0], YN[1]) + (h ? Math.PI / 2 : 0); hitRect(x, z, 2.6, 2.6, 'car'); }
 function aiPos(a) { const c = a.cum, L = c[c.length - 1]; let s = a.s % L, i = 1; while (i < c.length - 1 && c[i] < s) i++; const p = a.path[i - 1], q = a.path[i], f = (s - c[i - 1]) / ((c[i] - c[i - 1]) || 1); const dx = q[0] - p[0], dz = q[1] - p[1]; return [p[0] + dx * f, p[1] + dz * f, Math.atan2(-dx, -dz)]; }
-for (let i = 0; i < 5; i++) { const t = 34 + i * 7, x = YA[0] + YU[0] * t + YS[0] * 13, z = YA[1] + YU[1] * t + YS[1] * 13; const p = makeCar([0xbfc3c8, 0xf0f0ee, 0x1d2025, 0x8c1d1d, 0x6d737a][i], ['sedan', 'suv', 'hatch', 'sedan', 'suv'][i]); p.position.set(x, 0, z); p.rotation.y = Math.atan2(YN[0], YN[1]); hitRect(x, z, 2.6, 2.6, 'car'); }
+for (let i = 0; i < 5; i++) { const t = 34 + i * 3.4, x = YA[0] + YU[0] * t + YS[0] * 13, z = YA[1] + YU[1] * t + YS[1] * 13; const p = makeCar([0xf2c200, 0xf0f0ee, 0xf2c200, 0xf2c200, 0x6d737a][i], ['hatch', 'suv', 'hatch', 'hatch', 'suv'][i]); p.position.set(x, 0, z); p.rotation.y = Math.atan2(YN[0], YN[1]); hitRect(x, z, 2.6, 2.6, 'car'); }
+
+
+// ---------- scenery from the real exam video: rock cut, poles and wires, guard rail, parked cars, town on the hills ----------
+{
+  // layered rock cut north of the compound
+  const rockM = mat(0xffffff, { map: canvasTex(256, 256, (g, w, h) => { const cols = ['#cdb48a', '#bda27a', '#d8c39d', '#b8996c', '#c9ae82', '#a98d63']; let y = 0; while (y < h) { const t = 8 + rnd() * 26; g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.fillRect(0, y, w, t); y += t; }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '255,245,225' : '80,60,40'},${.05 + rnd() * .12})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 2); }
+    g.strokeStyle = 'rgba(70,50,30,.25)'; for (let i = 0; i < 18; i++) { g.beginPath(); let x = rnd() * w, yy = 0; g.moveTo(x, yy); while (yy < h) { yy += 8 + rnd() * 14; x += (rnd() - .5) * 8; g.lineTo(x, yy); } g.stroke(); } }), roughness: 1 });
+  const ca = P(398, 768), cb = P(672, 808), cl = Math.hypot(cb[0] - ca[0], cb[1] - ca[1]), cu = [(cb[0] - ca[0]) / cl, (cb[1] - ca[1]) / cl], cry = Math.atan2(cu[0], cu[1]) + Math.PI / 2;
+  for (let t = 0; t < cl; t += 5) { const h = 6.5 + rnd() * 3.5, x = ca[0] + cu[0] * (t + 2.5) + cu[1] * (rnd() - .5), z = ca[1] + cu[1] * (t + 2.5) - cu[0] * (rnd() - .5); boxG('rock', 5.4, h, 5 + rnd() * 2, x, h / 2, z, cry + (rnd() - .5) * .08); boxG('rockTop', 5.6, .5, 5.4, x - cu[1] * .6, h + .1, z + cu[0] * .6, cry); }
+  // the cliff turns south along the east side of the compound
+  { const a = cb, b = P(752, 1000), l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], ry = Math.atan2(u[0], u[1]) + Math.PI / 2;
+    for (let t = 0; t < l; t += 5) { const h = 5 + rnd() * 3, x = a[0] + u[0] * (t + 2.5) + 6, z = a[1] + u[1] * (t + 2.5); boxG('rock', 5.4, h, 5, x, h / 2, z, ry); boxG('rockTop', 5.6, .5, 5.4, x + .6, h + .1, z, ry); } }
+  flush('rock', rockM, true, 9); flush('rockTop', mat(0x8f7350, { roughness: 1 }), false);
+
+  // concrete electricity poles with sagging wires (like the video) along the main road and the diagonal road
+  const near = (x, z, d) => JUNC.some(p => Math.hypot(p[0] - x, p[1] - z) < d) || [J1, J2, GATE_OUT].some(p => Math.hypot(p[0] - x, p[1] - z) < d);
+  const wires = [];
+  for (const [name, side, gap] of [['main', -1, 34], ['diag', -1, 32], ['r5', 1, 34], ['east', -1, 36]]) {
+    const R = resample(ROADS[name], gap), tops = [];
+    for (let i = 0; i < R.length; i++) { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * side, nz = dx / l * side;
+      const x = R[i][0] + nx * 9.5, z = R[i][1] + nz * 9.5; if (inPoly(x, z, CMP) || near(x, z, 10) || roadInfo(x, z)[0] < 6.5) { tops.push(null); continue; }
+      const y0 = rampH(x, z), ry = Math.atan2(dx, dz); boxG('cpole', .26, 9.5, .26, x, y0 + 4.75, z); boxG('cpole', .12, .14, 2.2, x, y0 + 9, z, ry + Math.PI / 2);
+      tops.push([x, y0, z, ry]); }
+    for (let i = 0; i < tops.length - 1; i++) { const A = tops[i], B = tops[i + 1]; if (!A || !B) continue;
+      for (const o of [-.95, 0, .95]) { const ax = A[0] + Math.cos(A[3]) * o, az = A[2] - Math.sin(A[3]) * o, bx = B[0] + Math.cos(B[3]) * o, bz = B[2] - Math.sin(B[3]) * o;
+        for (let k = 0; k < 8; k++) { const f0 = k / 8, f1 = (k + 1) / 8, sag = f => -1.1 * 4 * f * (1 - f); wires.push(ax + (bx - ax) * f0, A[1] + 9.1 + (B[1] - A[1]) * f0 + sag(f0), az + (bz - az) * f0, ax + (bx - ax) * f1, A[1] + 9.1 + (B[1] - A[1]) * f1 + sag(f1), az + (bz - az) * f1); } } }
+  }
+  flush('cpole', mat(0xb9b4aa, { roughness: .9 }), true);
+  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x2a2a2a, transparent: true, opacity: .75 }))); }
+
+  // steel guard rail on the downhill (south) side of the diagonal road, like the video
+  { const L = offsetLine(ROADS.diag.slice(0, 4), RHW + 1.1, 2); let prev = null;
+    for (const [x, z] of L) { if (near(x, z, 14)) { prev = null; continue; } const y = rampH(x, z); boxG('rail', .1, .75, .1, x, y + .37, z);
+      if (prev) { const dx = x - prev[0], dz = z - prev[1], l = Math.hypot(dx, dz), ry = Math.atan2(dx, dz); boxG('railB', .06, .32, l + .05, (x + prev[0]) / 2, (y + prev[2]) / 2 + .62, (z + prev[1]) / 2, ry); }
+      prev = [x, z, y]; } }
+  flush('rail', mat(0x8a8f95, { metalness: .6, roughness: .4 }), true); flush('railB', mat(0xc9ced4, { metalness: .8, roughness: .3, envMap: ENV }), true);
+
+  // white apartment blocks on the hills around (the town you see going downhill)
+  const townM = mat(0xffffff, { map: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#efeae0'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(150,130,100,.12)'; for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 1);
+    g.fillStyle = '#3a4a56'; g.fillRect(30, 34, 34, 40); g.fillRect(78, 34, 22, 40); g.fillStyle = '#d9d2c4'; g.fillRect(26, 74, 42, 6); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(32, 36, 10, 36); }), roughness: .9 });
+  const roofM = mat(0xdcd4c4, { roughness: 1 });
+  for (let i = 0; i < 150; i++) {
+    const a = -.4 + rnd() * 3.4, r = 360 + rnd() * 230, x = Math.cos(a) * r * 1.1, z = Math.sin(a) * r;
+    if (roadInfo(x, z)[0] < 30) continue;
+    const w = 10 + rnd() * 10, d = 10 + rnd() * 8, fl = 2 + Math.floor(rnd() * 4), h = fl * 3.3, y0 = hAt(x, z) - .5, ry = (rnd() - .5) * .8;
+    boxG('town', w, h, d, x, y0 + h / 2, z, ry); boxG('townR', w + .4, .5, d + .4, x, y0 + h + .25, z, ry);
+    if (rnd() < .4) boxG('townR', w * .35, 2.4, d * .35, x, y0 + h + 1.2, z, ry);
+  }
+  flush('town', townM, false, 3.3); flush('townR', roofM, false);
+
+
+  // no-entry signs at the mouth of the side street, and a white arrow painted out of it
+  { const neTex = canvasTex(256, 256, g => { g.clearRect(0, 0, 256, 256); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.fillStyle = '#c8102e'; g.beginPath(); g.arc(128, 128, 118, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(40, 106, 176, 44); });
+    const pole = mat(0x9aa0a6, { metalness: .4, roughness: .4 });
+    for (const sd of [-1, 1]) { const x = NX.m[0] + NX.r[0] * 6 + NX.u[0] * sd * (RHW + .9), z = NX.m[1] + NX.r[1] * 6 + NX.u[1] * sd * (RHW + .9);
+      box(.09, 2.6, .09, pole, x, 1.3, z); const sg = new THREE.Mesh(new THREE.CircleGeometry(.45, 30), new THREE.MeshBasicMaterial({ map: neTex, transparent: true })); sg.position.set(x - NX.r[0] * .06, 2.5, z - NX.r[1] * .06); sg.rotation.y = Math.atan2(-NX.r[0], -NX.r[1]); scene.add(sg);
+      const bk = new THREE.Mesh(new THREE.CircleGeometry(.45, 30), mat(0x9aa0a6)); bk.position.set(x, 2.5, z); bk.rotation.y = Math.atan2(NX.r[0], NX.r[1]); scene.add(bk); }
+    const ar = new THREE.Shape(); ar.moveTo(0, 2.2); ar.lineTo(.9, .9); ar.lineTo(.3, .9); ar.lineTo(.3, -1.6); ar.lineTo(-.3, -1.6); ar.lineTo(-.3, .9); ar.lineTo(-.9, .9); ar.closePath();
+    const ag = new THREE.ShapeGeometry(ar); ag.rotateX(-Math.PI / 2); ag.rotateY(Math.atan2(-NX.r[0], -NX.r[1])); ag.translate(NX.m[0] + NX.r[0] * 14 - NX.u[0] * 2.2, .1, NX.m[1] + NX.r[1] * 14 - NX.u[1] * 2.2); scene.add(new THREE.Mesh(ag, markM)); }
+
+  // LED screens with driving-instructor ads along the roads
+  const ADS = [
+    ['المدرب أبو أحمد', 'تعليم سواقة أوتوماتيك وعادي', '0790000101', '#0b5ed7', '#ffd23f'],
+    ['المدربة أم سارة', 'تعليم سواقة للبنات • سيارة أوتوماتيك', '0780000202', '#b5179e', '#ffffff'],
+    ['مدرسة الأمان لتعليم السواقة', 'حصة تجريبية مجاناً', '0770000303', '#198754', '#ffe66d'],
+    ['المدرب أبو خالد', 'تدريب على ساحة الترخيص نفسها', '0790000404', '#d9480f', '#ffffff'],
+    ['مدرسة الطريق الصح', 'نجاح من أول مرة إن شاء الله', '0780000505', '#212529', '#ffc107'],
+    ['المدرب أبو يزن', 'دروس ليلية ونهاية الأسبوع', '0770000606', '#6f42c1', '#ffffff'],
+    ['أكاديمية القيادة الحديثة', 'صفّة • طلعة • دوران ثلاثي', '0790000707', '#0aa2c0', '#0b1f33']
+  ];
+  const adTexs = ADS.map(() => canvasTex(768, 384, () => {}));
+  window._drawAds = () => ADS.forEach(([nm, sub, ph, bg, fg], i) => { const g = adTexs[i].image.getContext('2d'), W = 768, H = 384;
+    const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, bg); gr.addColorStop(1, '#0a0a12'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.07)'; for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2);
+    g.save(); g.translate(110, 250); g.fillStyle = fg; g.beginPath(); g.roundRect ? g.roundRect(-80, -38, 160, 52, 18) : g.rect(-80, -38, 160, 52); g.fill(); g.fillRect(-48, -70, 96, 40); g.fillStyle = '#111'; for (const x of [-48, 48]) { g.beginPath(); g.arc(x, 16, 20, 0, 7); g.fill(); } g.restore();
+    g.textAlign = 'right'; g.direction = 'rtl'; g.textBaseline = 'middle';
+    g.fillStyle = fg; g.font = '900 58px Cairo, sans-serif'; g.fillText(nm, W - 36, 78);
+    g.fillStyle = '#fff'; g.font = '700 34px Cairo, sans-serif'; g.fillText(sub, W - 36, 160);
+    g.fillStyle = fg; g.font = '900 64px Arial, sans-serif'; g.direction = 'ltr'; g.textAlign = 'right'; g.fillText('☎ ' + ph.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'), W - 36, 268);
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '700 22px Cairo, sans-serif'; g.direction = 'rtl'; g.fillText('إعلان • رقم تجريبي داخل اللعبة', W - 36, 350);
+    adTexs[i].needsUpdate = true; });
+  const scrM = mat(0x16181c, { roughness: .4, metalness: .4 }), polM = mat(0x8a8f95, { metalness: .6, roughness: .4 });
+  const spots = [['main', 2, .5, 1], ['main', 9, .5, -1], ['diag', 1, .6, -1], ['r5', 2, .5, 1], ['east', 1, .4, -1], ['main', 11, .4, 1], ['diag', 4, .2, -1]];
+  window._screens = [];
+  spots.forEach(([rn, i, f, sd], k) => { const L = ROADS[rn], a = L[i], b = L[i + 1]; if (!b) return; const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l;
+    let x = a[0] + dx * f - uz * sd * 11, z = a[1] + dz * f + ux * sd * 11; if (inPoly(x, z, CMP)) return;
+    const gp = new THREE.Group(); gp.position.set(x, rampH(x, z), z); gp.rotation.y = Math.atan2(-ux, -uz) + sd * .45; scene.add(gp);
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(.22, .26, 4.2, 12), polM); pl.position.y = 2.1; pl.castShadow = true; gp.add(pl);
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(6.4, 3.4, .35), scrM); fr.position.y = 5.6; fr.castShadow = true; gp.add(fr);
+    for (const s2 of [1, -1]) { const sc = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ map: adTexs[(k + (s2 < 0 ? 3 : 0)) % ADS.length], toneMapped: false })); sc.position.set(0, 5.6, s2 * .18); if (s2 < 0) sc.rotation.y = Math.PI; gp.add(sc); window._screens.push({ sc, k: (k + (s2 < 0 ? 3 : 0)) % ADS.length }); }
+    hitRect(x, z, .6, .6, 'wall'); });
+  setInterval(() => { for (const o of window._screens) { o.k = (o.k + 1) % ADS.length; o.sc.material.map = adTexs[o.k]; } }, 6000);
+
+  // cars waiting along the road shoulder near the licensing centre (people come for the exam)
+  const pcol = [0xf2c200, 0xf0f0ee, 0x1d2025, 0x8c1d1d, 0xaeb3b9, 0x2c5f8a, 0xf2c200, 0x3c6e3c, 0xf0f0ee];
+  let pi = 0;
+  for (const [i0, i1] of [[2, 6], [7, 9]]) { const L = resample(ROADS.main.slice(i0, i1 + 1), 6.4);
+    for (let i = 1; i < L.length - 1; i++) { const a = L[i - 1], b = L[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), x = L[i][0] + dz / l * (RHW + 2.4), z = L[i][1] - dx / l * (RHW + 2.4);
+      if (near(x, z, 16) || inPoly(x, z, CMP) || rnd() < .25) continue; const k = pi++ % pcol.length;
+      const c = makeCar(pcol[k], ['sedan', 'hatch', 'suv'][k % 3], false); c.position.set(x, rampH(x, z), z); c.rotation.y = Math.atan2(-dx, -dz) + (rnd() - .5) * .1; hitRect(x, z, 2.4, 2.4, 'car'); } }
+}
 
 // ---------- people ----------
 const skinM = mat(0xc4946c, { roughness: .7 }), hairM = mat(0x221911, { roughness: .9 });
-function makePerson(shirt, pants) {
-  const g = new THREE.Group(), sh = mat(shirt, { roughness: .8 }), pa = mat(pants, { roughness: .85 });
-  const add = (geo, m, x, y, z, p = g) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
-  add(new THREE.CapsuleGeometry(.19, .42, 4, 12), sh, 0, 1.17, 0);
-  add(new THREE.CylinderGeometry(.05, .06, .1, 10), skinM, 0, 1.5, 0);
-  const head = add(new THREE.SphereGeometry(.125, 18, 14), skinM, 0, 1.64, 0);
-  add(new THREE.SphereGeometry(.13, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2.1), hairM, 0, 1.66, .01);
-  const eyeM = mat(0x1b1410, { roughness: .4 }); for (const ex of [-.045, .045]) { add(new THREE.SphereGeometry(.018, 8, 6), eyeM, ex, .02, .112, head); add(new THREE.BoxGeometry(.045, .01, .01), hairM, ex, .05, .118, head); }
-  add(new THREE.ConeGeometry(.018, .05, 6), skinM, 0, -.01, .125, head).rotation.x = Math.PI / 2; add(new THREE.BoxGeometry(.05, .008, .01), mat(0x8a4b3a), 0, -.055, .118, head);
-  const limb = (x, y, len, r, m) => { const p = new THREE.Group(); p.position.set(x, y, 0); g.add(p); add(new THREE.CapsuleGeometry(r, len, 4, 10), m, 0, -len / 2 - r, 0, p); return p; };
-  const legs = [limb(-.1, .86, .62, .075, pa), limb(.1, .86, .62, .075, pa)];
-  const arms = [limb(-.26, 1.4, .5, .055, sh), limb(.26, 1.4, .5, .055, sh)];
-  for (const l of legs) add(new THREE.BoxGeometry(.12, .08, .24), mat(0x1a1a1a), 0, -.84, -.05, l);
-  for (const a of arms) add(new THREE.SphereGeometry(.055, 10, 8), skinM, 0, -.66, 0, a);
+const SKINS = [0xc99a72, 0xb5835c, 0xd8ab82, 0xa8774f, 0xe2bb94];
+function makePerson(shirt, pants, o = {}) {
+  const g = new THREE.Group(), sh = mat(shirt, { roughness: .8 }), pa = mat(pants, { roughness: .85 }), sk = o.skin != null ? mat(o.skin, { roughness: .6 }) : skinM, hr = mat(o.hair ?? 0x221911, { roughness: .9 });
+  const add = (geo, m, x, y, z, p = g) => { const ob = new THREE.Mesh(geo, m); ob.position.set(x, y, z); ob.castShadow = true; p.add(ob); return ob; };
+  add(new THREE.CylinderGeometry(.19, .155, .5, 16), sh, 0, 1.18, 0);                                   // chest to waist
+  add(new THREE.CapsuleGeometry(.1, .27, 4, 12), sh, 0, 1.4, 0).rotation.z = Math.PI / 2;                // shoulders
+  add(new THREE.CylinderGeometry(.16, .15, .16, 16), pa, 0, .9, 0);                                     // hips
+  if (o.collar !== false && !o.hijab) add(new THREE.TorusGeometry(.065, .02, 6, 16), sh, 0, 1.5, 0).rotation.x = Math.PI / 2;
+  add(new THREE.CylinderGeometry(.048, .055, .12, 12), sk, 0, 1.53, 0);
+  const head = add(new THREE.SphereGeometry(.118, 22, 18), sk, 0, 1.67, 0); head.scale.set(.93, 1.08, 1);
+  const eyeW = mat(0xf7f3ec, { roughness: .3 }), eyeP = mat(0x2a1a10, { roughness: .2 }), brow = mat(o.hair ?? 0x221911);
+  for (const ex of [-.042, .042]) { add(new THREE.SphereGeometry(.022, 12, 10), eyeW, ex, .015, .098, head).scale.set(1, .8, .5); add(new THREE.SphereGeometry(.012, 10, 8), eyeP, ex, .015, .108, head); add(new THREE.BoxGeometry(.048, .011, .012), brow, ex, .048, .106, head).rotation.z = ex < 0 ? .12 : -.12; if (!o.hijab) add(new THREE.SphereGeometry(.026, 10, 8), sk, ex * 2.7, 0, 0, head).scale.set(.5, 1, .8); }
+  add(new THREE.ConeGeometry(.02, .055, 8), sk, 0, -.012, .114, head).rotation.x = Math.PI / 2;
+  add(new THREE.TorusGeometry(.024, .006, 6, 12, Math.PI), mat(0x9a4c3e), 0, -.05, .1, head).rotation.z = Math.PI;
+  if (o.hijab) {
+    const hj = mat(o.hijab, { roughness: .9 });
+    add(new THREE.SphereGeometry(.137, 22, 16, 0, Math.PI * 2, 0, Math.PI * .62), hj, 0, .015, -.012, head).rotation.x = -.35;
+    add(new THREE.SphereGeometry(.14, 18, 12, Math.PI * .62, Math.PI * 1.76, Math.PI * .3, Math.PI * .5), hj, 0, -.02, 0, head);
+    add(new THREE.CylinderGeometry(.08, .22, .26, 18), hj, 0, 1.46, -.01);
+  } else {
+    add(new THREE.SphereGeometry(.126, 20, 12, 0, Math.PI * 2, 0, Math.PI * (o.long ? .62 : .5)), hr, 0, .012, -.008, head).rotation.x = -.28;
+    if (o.long) add(new THREE.CylinderGeometry(.11, .13, .3, 14, 1, true), hr, 0, -.1, -.03, head);
+    if (o.beard) add(new THREE.SphereGeometry(.112, 16, 10, 0, Math.PI * 2, Math.PI * .58, Math.PI * .42), hr, 0, .0, .006, head);
+  }
+  if (o.dress) add(new THREE.CylinderGeometry(.17, .3, .78, 18), mat(o.dress, { roughness: .9 }), 0, .5, 0);
+  const limb = (x, y, len, r, m) => { const pv = new THREE.Group(); pv.position.set(x, y, 0); g.add(pv); add(new THREE.CapsuleGeometry(r, len, 4, 10), m, 0, -len / 2 - r, 0, pv); return pv; };
+  const legs = [limb(-.085, .86, .62, .072, pa), limb(.085, .86, .62, .072, pa)];
+  const arms = [limb(-.27, 1.42, .48, .056, sh), limb(.27, 1.42, .48, .056, sh)];
+  const shoe = mat(o.shoe ?? 0x1a1a1a, { roughness: .5 });
+  for (const l of legs) { const s2 = add(new THREE.CapsuleGeometry(.055, .14, 4, 8), shoe, 0, -.8, .04, l); s2.rotation.x = Math.PI / 2; }
+  for (const ar of arms) { add(new THREE.SphereGeometry(.05, 12, 10), sk, 0, -.63, 0, ar).scale.set(.9, 1.15, .8); }
   g.userData = { legs, arms, head }; scene.add(g); return g;
 }
+function sitPose(p) { for (const l of p.userData.legs) l.rotation.x = -1.45; p.userData.arms.forEach(a => a.rotation.x = -.5); }
 function walkPose(p, ph, k = 1) { const s = Math.sin(ph) * .55 * k; p.userData.legs[0].rotation.x = s; p.userData.legs[1].rotation.x = -s; p.userData.arms[0].rotation.x = -s * .8; p.userData.arms[1].rotation.x = s * .8; }
-const candidate = makePerson(0x2f5d9e, 0x2b3240), examiner = makePerson(0xf2f2ee, 0x2a2d33); candidate.visible = examiner.visible = false;
+const candidate = makePerson(0x8b9aa8, 0x2b3240, { skin: 0xd8ab82, hair: 0x1c140e, shoe: 0xf2f2f2 }), examiner = makePerson(0xf2f2ee, 0x2a2d33, { beard: true, hair: 0x2b2b2b }); candidate.visible = examiner.visible = false;
 const WAIT = [];
-for (let i = 0; i < 5; i++) { const pp = makePerson([0x8e44ad, 0x16a085, 0xc0392b, 0x34495e, 0xd35400][i], [0x2b3240, 0x3d3d3d, 0x2b3240, 0x4a3b2a, 0x2b3240][i]); const ang = Math.atan2(DOOR[2] - DOOR[0], DOOR[3] - DOOR[1]); pp.position.set(DOOR[2] + Math.cos(ang) * (i - 2) * 1.1 + Math.sin(ang) * (i % 2), 0, DOOR[3] - Math.sin(ang) * (i - 2) * 1.1 + Math.cos(ang) * (i % 2)); pp.rotation.y = ang + (i - 2) * .3; WAIT.push(pp); }
+for (let i = 0; i < 5; i++) { const pp = makePerson([0x8e44ad, 0x16a085, 0xc0392b, 0x34495e, 0xd35400][i], [0x2b3240, 0x3d3d3d, 0x2b3240, 0x4a3b2a, 0x2b3240][i], [{ hijab: 0x6b4a8a, dress: 0x2b2f3a }, { beard: true }, {}, { hijab: 0xd9c9b0, dress: 0x3a3030 }, { beard: true, hair: 0x3a2a1a }][i]); const ang = Math.atan2(DOOR[2] - DOOR[0], DOOR[3] - DOOR[1]); pp.position.set(DOOR[2] + Math.cos(ang) * (i - 2) * 1.1 + Math.sin(ang) * (i % 2), 0, DOOR[3] - Math.sin(ang) * (i - 2) * 1.1 + Math.cos(ang) * (i % 2)); pp.rotation.y = ang + (i - 2) * .3; WAIT.push(pp); }
+
+// ---------- on foot: walk into the licensing building, queue, then walk to the car ----------
+const IX = 0, IZ = -2600, IN = new THREE.Group(); IN.position.set(IX, 0, IZ); IN.visible = false; scene.add(IN);
+const QS = [[0, -4.3], [0, -3.2], [0, -2.1], [0, -1.0], [0, .1], [0, 1.2]], WIN = [0, -5.55];
+const IROOM = { x0: -12.4, x1: 12.4, z0: -5.75, z1: 8.4, dz: 8.8 }, IBLK = [];
+let boardTex, QNUM = 104;
+{
+  const I = (geo, m, x, y, z, ry = 0, cast = false) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = cast; o.receiveShadow = true; IN.add(o); return o; };
+  const tile = mat(0xffffff, { map: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#e9e4da'; g.fillRect(0, 0, w, h); g.fillStyle = '#ddd6c9'; g.fillRect(0, 0, 64, 64); g.fillRect(64, 64, 64, 64); g.strokeStyle = '#c9c1b2'; g.lineWidth = 2; g.strokeRect(0, 0, 64, 64); g.strokeRect(64, 64, 64, 64); }, [13, 9]), roughness: .35 });
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(26, 18), tile); fl.rotation.x = -Math.PI / 2; fl.position.y = .01; fl.receiveShadow = true; IN.add(fl);
+  const wallM = mat(0xf1ebdf, { roughness: .9 }), band = mat(0x9f8f74, { roughness: .8 }), wood = mat(0x7a5a3c, { roughness: .6 }), top = mat(0xe4ddd0, { roughness: .4 });
+  for (const [w, d, x, z] of [[26, .3, 0, -9], [.3, 18, -13, 0], [.3, 18, 13, 0], [11.6, .3, -7.2, 9], [11.6, .3, 7.2, 9]]) { I(new THREE.BoxGeometry(w, 4.2, d), wallM, x, 2.1, z); I(new THREE.BoxGeometry(w + .02, 1.1, d + .04), band, x, .55, z); }
+  I(new THREE.BoxGeometry(2.8, 1.2, .3), wallM, 0, 3.6, 9);
+  const glass = new THREE.MeshStandardMaterial({ color: 0x9fc4d8, transparent: true, opacity: .45, roughness: .1 });
+  for (const x of [-.7, .7]) { I(new THREE.BoxGeometry(1.36, 3, .06), glass, x, 1.5, 9); I(new THREE.BoxGeometry(.05, 3, .1), band, x - .68, 1.5, 9); }
+  const ceil = new THREE.Mesh(new THREE.BoxGeometry(26, .2, 18), mat(0xf7f5f0)); ceil.position.set(0, 4.3, 0); IN.add(ceil);
+  const lampM = new THREE.MeshBasicMaterial({ color: 0xfffdf4 }); for (let x = -9; x <= 9; x += 6) for (let z = -6; z <= 6; z += 4) I(new THREE.BoxGeometry(2.2, .04, .5), lampM, x, 4.19, z);
+  for (const [x, z] of [[-6, -2], [6, -2], [0, 4]]) { const l = new THREE.PointLight(0xfff4e0, .9, 0, 0); l.position.set(x, 3.6, z); IN.add(l); }
+  // counter with three windows
+  I(new THREE.BoxGeometry(21, 1.1, .8), wood, 0, .55, -6.5, 0, true); I(new THREE.BoxGeometry(21.2, .06, .95), top, 0, 1.13, -6.5);
+  I(new THREE.BoxGeometry(21, 1.3, .05), glass, 0, 1.82, -6.35);
+  for (let x = -10.5; x <= 10.5; x += 3.5) I(new THREE.BoxGeometry(.07, 1.3, .08), band, x, 1.82, -6.35);
+  IBLK.push([-10.6, -7.2, 10.6, -6.05]);
+  const numTex = n => canvasTex(128, 128, g => { g.fillStyle = '#1f5fb4'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#fff'; g.font = '900 86px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 64, 70); });
+  [-6, 0, 6].forEach((x, i) => { I(new THREE.PlaneGeometry(.55, .55), new THREE.MeshBasicMaterial({ map: numTex(String(i + 1)) }), x, 2.75, -6.33);
+    I(new THREE.BoxGeometry(.5, .32, .04), mat(0x15171a), x + .5, 1.35, -6.75, Math.PI); I(new THREE.BoxGeometry(.06, .2, .06), mat(0x15171a), x + .5, 1.2, -6.75);
+    const e = makePerson([0x2c3e66, 0x2c3e66, 0x3a5a40][i], 0x2a2d33, [{ beard: true }, { hijab: 0x2c3e66 }, { hair: 0x3a2a1a }][i]); scene.remove(e); IN.add(e); sitPose(e); e.position.set(x, -.42, -7.35); e.userData.arms.forEach(a => a.rotation.x = -1.1); if (i === 1) IN.userData.clerk = e; });
+  // queue board and wall sign
+  boardTex = canvasTex(512, 160, () => {});
+  I(new THREE.BoxGeometry(3.4, 1.1, .1), mat(0x111214), 0, 3.45, -8.8); I(new THREE.PlaneGeometry(3.2, 1), new THREE.MeshBasicMaterial({ map: boardTex }), 0, 3.45, -8.74);
+  const signT = canvasTex(1024, 160, g => { g.fillStyle = '#1f5fb4'; g.fillRect(0, 0, 1024, 160); g.fillStyle = '#fff'; g.font = '900 70px Cairo, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.fillText('مركز الترخيص • الفحص العملي', 512, 84); });
+  IN.userData.signT = signT; I(new THREE.PlaneGeometry(7, 1.1), new THREE.MeshBasicMaterial({ map: signT }), -8.5, 3.4, -8.83); I(new THREE.PlaneGeometry(7, 1.1), new THREE.MeshBasicMaterial({ map: signT }), 8.5, 3.4, -8.83);
+  // rope barriers along the queue
+  const chromeP = new THREE.MeshStandardMaterial({ color: 0xd0d4d8, metalness: .9, roughness: .25 }), rope = mat(0xa3192c, { roughness: .6 });
+  for (const x of [-.85, .85]) { for (let z = -4.6; z <= 1.6; z += 1.55) { I(new THREE.CylinderGeometry(.04, .04, .95, 10), chromeP, x, .48, z); I(new THREE.CylinderGeometry(.16, .18, .04, 16), chromeP, x, .02, z); }
+    I(new THREE.BoxGeometry(.03, .05, 6.2), rope, x, .88, -1.5); IBLK.push([x - .12, -4.7, x + .12, 1.7]); }
+  // benches with waiting people
+  const seatM = mat(0x3d5a80, { roughness: .6 }), legM = mat(0x8a8f95, { metalness: .6, roughness: .4 });
+  const SITC = [[0x8e44ad, { hijab: 0x8a6a9a, dress: 0x2b2f3a }], [0x16a085, { beard: true }], [0xc0392b, {}], [0xd9c9b0, { hijab: 0xbca58a, dress: 0x3a3030 }], [0x34495e, { beard: true, hair: 0x3a2a1a }], [0xe67e22, { long: true, hair: 0x3a2412 }], [0x2c3e50, {}]];
+  let si = 0;
+  for (const sx of [-1, 1]) for (const z of [0, 2.6, 5.2]) { const cx = sx * 7.8;
+    I(new THREE.BoxGeometry(4.4, .08, .55), seatM, cx, .46, z); I(new THREE.BoxGeometry(4.4, .5, .06), seatM, cx, .74, z + .27); for (const lx of [-1.9, 1.9]) I(new THREE.BoxGeometry(.06, .46, .5), legM, cx + lx, .23, z);
+    IBLK.push([cx - 2.3, z - .4, cx + 2.3, z + .4]);
+    for (let k = 0; k < 4; k++) if ((k + si) % 3 !== 1) { const [c, op] = SITC[si++ % SITC.length]; const pp = makePerson(c, [0x2b3240, 0x3d3d3d, 0x4a3b2a][si % 3], { ...op, skin: SKINS[si % 5] }); scene.remove(pp); IN.add(pp); sitPose(pp); pp.position.set(cx - 1.65 + k * 1.1, -.42, z - .05); pp.rotation.y = Math.PI; pp.userData.head.rotation.y = (rnd() - .5) * .8; } }
+  // plants, water cooler, clock
+  for (const [x, z] of [[-12.2, -8.2], [12.2, -8.2], [-12.2, 8.2], [12.2, 8.2]]) { I(new THREE.CylinderGeometry(.32, .25, .6, 14), mat(0xb5532f), x, .3, z, 0, true); I(new THREE.IcosahedronGeometry(.6, 1), mat(0x3f6b2e), x, 1.1, z, 0, true); IBLK.push([x - .5, z - .5, x + .5, z + .5]); }
+  I(new THREE.BoxGeometry(.4, 1.1, .4), mat(0xf4f4f4), 12.4, .55, 4, 0, true); I(new THREE.CylinderGeometry(.16, .16, .45, 14), mat(0x8fc3e8, { transparent: true, opacity: .7 }), 12.4, 1.32, 4);
+  const clk = canvasTex(128, 128, g => { g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.strokeStyle = '#222'; g.lineWidth = 5; g.stroke(); g.beginPath(); g.moveTo(64, 64); g.lineTo(64, 22); g.moveTo(64, 64); g.lineTo(94, 70); g.stroke(); });
+  I(new THREE.CircleGeometry(.4, 24), new THREE.MeshBasicMaterial({ map: clk }), 12.82, 3, -3, -Math.PI / 2);
+}
+function drawBoard(n, msg) { const g = boardTex.image.getContext('2d'); g.fillStyle = '#0c0d0f'; g.fillRect(0, 0, 512, 160); g.fillStyle = '#ff3b3b'; g.font = '900 64px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n + '  ◀  2', 256, 62);
+  g.fillStyle = '#ffd66b'; g.font = '700 30px Cairo, sans-serif'; g.direction = 'rtl'; g.fillText(msg || 'الرقم  ◀  الشباك', 256, 128); boardTex.needsUpdate = true; }
+const ring = (() => { const g = new THREE.Group(); const r = new THREE.Mesh(new THREE.TorusGeometry(.5, .06, 8, 32), new THREE.MeshBasicMaterial({ color: 0x2ee07a })); r.rotation.x = Math.PI / 2; r.position.y = .06; g.add(r);
+  const f = new THREE.Mesh(new THREE.CircleGeometry(.5, 32), new THREE.MeshBasicMaterial({ color: 0x2ee07a, transparent: true, opacity: .3, depthWrite: false })); f.rotation.x = -Math.PI / 2; f.position.y = .05; g.add(f);
+  const ar = new THREE.Mesh(new THREE.ConeGeometry(.22, .45, 4), new THREE.MeshBasicMaterial({ color: 0x2ee07a })); ar.rotation.x = Math.PI; ar.position.y = 2.4; g.add(ar); g.userData.ar = ar; g.visible = false; scene.add(g); return g; })();
+let WALK = null; const wJoy = { x: 0, y: 0 };
+const QNPC = [];
+function wcap(t, sm) { const c = $('wcap'); c.textContent = t; if (sm) { const e = document.createElement('small'); e.textContent = sm; c.append(e); } }
+function wfade(fn) { const f = $('wfade'); f.style.opacity = 1; setTimeout(() => { fn(); setTimeout(() => f.style.opacity = 0, 120); }, 380); }
+const doorOut = () => { const ox = DOOR[2] - DOOR[0], oz = DOOR[3] - DOOR[1], l = Math.hypot(ox, oz); return [ox / l, oz / l]; };
+function startWalk() {
+  WALK = { ph: 'out', x: 0, z: 0, h: 0, cx: 0, cy: 3, cz: 0, t: 0, busy: false };
+  const [ox, oz] = doorOut(); WALK.x = DOOR[0] + ox * 13; WALK.z = DOOR[1] + oz * 13; WALK.h = Math.atan2(ox, oz);
+  candidate.visible = true; examiner.visible = false; S.cam = 1; document.body.classList.add('cut'); $('walkbox').hidden = false;
+  ring.position.set(DOOR[0] + ox * 1.3, 0, DOOR[1] + oz * 1.3); ring.visible = true;
+  WALK.cx = WALK.x + ox * 4; WALK.cz = WALK.z + oz * 4;
+  wcap('امشِ لباب مبنى الترخيص', 'اتبع الدائرة الخضرا'); say('امشِ لباب مبنى الترخيص');
+}
+function goInside() {
+  WALK.ph = 'in'; IN.visible = true; WALK.x = IX; WALK.z = IZ + 7.6; WALK.h = 0; WALK.cx = WALK.x; WALK.cz = WALK.z + 3; WALK.cy = 2.4;
+  QNPC.forEach(n => IN.remove(n.p)); QNPC.length = 0;
+  const looks = [[0x16a085, { beard: true }], [0x8e44ad, { hijab: 0x6b4a8a, dress: 0x2b2f3a }], [0x34495e, {}], [0xd35400, { beard: true, hair: 0x3a2a1a }]];
+  for (let i = 0; i < 4; i++) { const [c, op] = looks[i], pp = makePerson(c, 0x2b3240, { ...op, skin: SKINS[(i + 2) % 5] }); scene.remove(pp); IN.add(pp); pp.position.set(QS[i][0], 0, QS[i][1]); pp.rotation.y = Math.PI; QNPC.push({ p: pp, slot: i, tx: QS[i][0], tz: QS[i][1] }); }
+  WALK.my = 4; WALK.inLine = false; WALK.adv = 0; WALK.winBusy = 0; QNUM = 104; drawBoard(QNUM);
+  wcap('خذ دورك عند الشباك رقم 2', 'اوقف ورا آخر واحد بالدور (الدائرة الخضرا)'); say('خذ دورك، اوقف ورا آخر واحد');
+}
+function goOut2() {
+  WALK.ph = 'out2'; IN.visible = false; const [ox, oz] = doorOut(); WALK.x = DOOR[0] + ox * 5.4; WALK.z = DOOR[1] + oz * 5.4; WALK.h = Math.atan2(-(S.x - WALK.x), -(S.z - WALK.z));
+  WALK.cx = WALK.x + Math.sin(WALK.h) * 3.6; WALK.cz = WALK.z + Math.cos(WALK.h) * 3.6; WALK.cy = 3;
+  const lx = Math.cos(S.h), lz = -Math.sin(S.h); examiner.visible = true; examiner.position.set(S.x + lx * 1.9, rampH(S.x, S.z), S.z + lz * 1.9); examiner.rotation.y = Math.atan2(WALK.x - examiner.position.x, WALK.z - examiner.position.z);
+  WALK.door = [S.x - lx * 1.5, S.z - lz * 1.5];
+  wcap('الفاحص بستناك عند السيارة الصفرا', 'امشِ لباب السواق واركب'); say('الفاحص بستناك عند السيارة الصفرا. اركب');
+}
+function finishWalk() { if (!WALK) return; WALK = null; IN.visible = false; ring.visible = false; $('walkbox').hidden = true; examiner.visible = false; candidate.visible = false; CUT = { t: 99 }; endCut(); }
+function wFree(x, z) {
+  if (WALK.ph === 'in') { const lx = x - IX, lz = z - IZ; if (lx < IROOM.x0 || lx > IROOM.x1 || lz < IROOM.z0 || lz > (Math.abs(lx) < 1.2 ? IROOM.dz : IROOM.z1)) return false; if (IBLK.some(([a, b, c, d]) => lx > a - .3 && lx < c + .3 && lz > b - .3 && lz < d + .3)) return false;
+    return !QNPC.some(n => Math.hypot(n.p.position.x + IX - x, n.p.position.z + IZ - z) < .62); }
+  if (!inPoly(x, z, CMP)) return false;
+  if (Math.hypot(x - S.x, z - S.z) < 2.1) return false;
+  for (const q of hits) { const dx = q[0] - x, dz = q[1] - z; if (dx > .5 || dx < -.5 || dz > .5 || dz < -.5) continue; if (dx * dx + dz * dz < .2 && q[2] !== 'curb' && !(q[2] === 'wall' && Math.hypot(q[0] - DOOR[0], q[1] - DOOR[1]) < 2.2)) return false; }
+  return true;
+}
+function walkFrame(dt) {
+  const W = WALK; W.t += dt;
+  const f = Math.max(-1, Math.min(1, -wJoy.y + ((keys.arrowup || keys.w) ? 1 : 0) - ((keys.arrowdown || keys.s) ? 1 : 0)));
+  const tr = Math.max(-1, Math.min(1, -wJoy.x + ((keys.arrowleft || keys.a) ? 1 : 0) - ((keys.arrowright || keys.d) ? 1 : 0)));
+  W.tv = (W.tv || 0) + (tr * 2.1 - (W.tv || 0)) * Math.min(1, dt * 8); W.h += W.tv * dt;
+  const sp = (f > 0 ? 2.7 : 1.4) * f * dt, nx = W.x - Math.sin(W.h) * sp, nz = W.z - Math.cos(W.h) * sp;
+  if (!W.busy) { if (wFree(nx, W.z)) W.x = nx; if (wFree(W.x, nz)) W.z = nz; }
+  const moving = Math.abs(f) > .05 && !W.busy;
+  candidate.position.set(W.x, (W.ph === 'in' ? 0 : rampH(W.x, W.z)) + (Math.abs(f) > .05 && !W.busy ? Math.abs(Math.sin(W.t * 9)) * .035 : 0), W.z); candidate.userData.head.rotation.y += ((W.tv || 0) * .25 - candidate.userData.head.rotation.y) * .1; candidate.rotation.y = W.h + Math.PI; walkPose(candidate, W.t * 9, moving ? 1 : 0);
+  if (!moving) candidate.userData.arms.forEach(a => a.rotation.x *= .8);
+  // camera behind the shoulder
+  const back = W.ph === 'in' ? 3 : 3.6, desX = W.x + Math.sin(W.h) * back, desZ = W.z + Math.cos(W.h) * back;
+  let tx = desX, tz = desZ; if (W.ph === 'in') { tx = Math.max(IX - 12.6, Math.min(IX + 12.6, tx)); tz = Math.max(IZ - 8.6, Math.min(IZ + 8.7, tz)); }
+  const k = Math.min(1, dt * 5); W.cx += (tx - W.cx) * k; W.cz += (tz - W.cz) * k; W.cy += ((W.ph === 'in' ? 2.35 : 2.7) - W.cy) * k;
+  camera.position.set(W.cx, W.cy, W.cz); camera.lookAt(W.x - Math.sin(W.h) * 2, 1.35, W.z - Math.cos(W.h) * 2); camera.fov = 62; camera.updateProjectionMatrix();
+  ring.userData.ar.position.y = (W.ph === 'in' ? 1.9 : 2.2) + Math.sin(W.t * 4) * .15; ring.userData.ar.scale.setScalar(W.ph === 'in' ? .6 : 1); ring.userData.ar.rotation.y += dt * 2;
+  const near = (x, z, r) => Math.hypot(W.x - x, W.z - z) < r;
+  if (W.ph === 'out') { if ((near(ring.position.x, ring.position.z, 1.4) || near(DOOR[0], DOOR[1], 3.4)) && !W.busy) { W.busy = true; wfade(() => { goInside(); W.busy = false; }); } }
+  else if (W.ph === 'in') {
+    // queue NPCs walk to their targets
+    for (const n of QNPC) { const p = n.p, dx = n.tx - p.position.x, dz = n.tz - p.position.z, d = Math.hypot(dx, dz);
+      if (d > .03) { const st = Math.min(d, 1.3 * dt); p.position.x += dx / d * st; p.position.z += dz / d * st; p.rotation.y = Math.atan2(dx, dz); walkPose(p, W.t * 9 + n.slot, 1); }
+      else { walkPose(p, 0, 0); if (n.slot >= -1) { const df = Math.PI - p.rotation.y; p.rotation.y += Math.atan2(Math.sin(df), Math.cos(df)) * .1; } } }
+    for (let i = QNPC.length - 1; i >= 0; i--) if (QNPC[i].gone && Math.hypot(QNPC[i].tx - QNPC[i].p.position.x, QNPC[i].tz - QNPC[i].p.position.z) < .1) { IN.remove(QNPC[i].p); QNPC.splice(i, 1); }
+    const tgt = W.my >= 0 ? QS[W.my] : WIN; if (!W.exit) ring.position.set(IX + tgt[0], 0, IZ + tgt[1]); ring.visible = !W.busy;
+    const at = near(IX + tgt[0], IZ + tgt[1], .7);
+    if (W.my > 3 && at && !W.inLine) { W.inLine = true; wcap('إنت بالدور. استنى…', 'لما يتقدّم اللي قدّامك، تقدّم إنت كمان'); }
+    if (W.inLine && W.my >= 0 && at) {
+      W.adv += dt;
+      const front = QNPC.find(n => n.slot === 0);
+      if (W.winBusy > 0) { W.winBusy -= dt; if (W.winBusy <= 0) { const w = QNPC.find(n => n.slot === -1 && !n.gone); if (w) { w.gone = true; w.tx = 0; w.tz = 8.7; } } }
+      else if (W.adv > 2.6) { W.adv = 0; if (front) { front.slot = -1; front.tx = WIN[0]; front.tz = WIN[1]; W.winBusy = 3.2; QNUM++; drawBoard(QNUM); tick(1.4); }
+        for (const n of QNPC) if (n.slot > 0) { n.slot--; n.tx = QS[n.slot][0]; n.tz = QS[n.slot][1]; }
+        if (!front || W.my > 0) { W.my--; if (W.my >= 0) wcap('تقدّم خطوة', W.my === 0 ? 'إنت الجاي!' : 'باقي قدّامك ' + W.my); } }
+    }
+    if (W.exit) { ring.position.set(IX, 0, IZ + 8.1); ring.visible = !W.busy; if (near(IX, IZ + 8.1, 1) && !W.busy) { W.busy = true; wfade(() => { goOut2(); WALK.busy = false; WALK.exit = false; }); } }
+    else if (W.my < 0) { if (!W.toldWin) { W.toldWin = true; QNUM++; drawBoard(QNUM, 'تفضّل عالشباك'); beeps(); wcap('دورك! تقدّم عالشباك رقم 2', 'الرقم ' + QNUM); say('دورك. تقدّم عالشباك رقم اثنين'); }
+      if (near(IX + WIN[0], IZ + WIN[1], .75) && !W.busy) { W.busy = true; W.h = 0; wcap('الموظفة: أهلاً! الهوية ووصل الدفع لو سمحت'); say('أهلاً، الهوية ووصل الدفع لو سمحت');
+        const cl = IN.userData.clerk; if (cl) cl.userData.arms[1].rotation.x = -1.6;
+        setTimeout(() => { if (!WALK) return; wcap('الموظفة: تمام، كل إشي جاهز. الفاحص بستناك برّا عند السيارة. بالتوفيق!'); say('تمام، الفاحص بستناك برا عند السيارة. بالتوفيق'); }, 2600);
+        setTimeout(() => { if (!WALK) return; WALK.busy = false; WALK.my = -9; WALK.exit = true; if (cl) cl.userData.arms[1].rotation.x = -1.1; wcap('خلصت جوا. اطلع من باب المبنى', 'السيارة والفاحص برّا'); say('اطلع من باب المبنى'); }, 6200); } }
+    else if (W.my >= 0 && W.my < 4 && !at && W.inLine) wcap('تقدّم على الدائرة الخضرا', W.my === 0 ? 'إنت الجاي!' : 'باقي قدّامك ' + W.my);
+  } else if (W.ph === 'out2') {
+    ring.position.set(W.door[0], rampH(W.door[0], W.door[1]), W.door[1]); ring.visible = true;
+    examiner.rotation.y = Math.atan2(W.x - examiner.position.x, W.z - examiner.position.z); walkPose(examiner, 0, 0);
+    if (near(W.door[0], W.door[1], 1.1) && !W.busy) { W.busy = true; wcap('اركب، اربط الحزام وظبّط المرايات'); wfade(() => finishWalk()); }
+  }
+  WAIT.forEach((p, i) => { p.userData.head.rotation.y = Math.sin(W.t * .5 + i * 2) * .5; });
+}
+$('wskip').addEventListener('click', () => wfade(() => finishWalk()));
+{ const j = $('wjoy'), kn = j.firstElementChild; let id = null;
+  const mv = e => { const r = j.getBoundingClientRect(), rot = document.body.classList.contains('rot'); let sx = (e.clientX - r.left - r.width / 2) / (r.width / 2), sy = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+    let dx = rot ? sy : sx, dy = rot ? -sx : sy; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } wJoy.x = dx; wJoy.y = dy; kn.style.transform = `translate(${dx * 37}px,${dy * 37}px)`; };
+  j.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { j.setPointerCapture(id); } catch (_) {} mv(e); });
+  j.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
+  const end = () => { id = null; wJoy.x = wJoy.y = 0; kn.style.transform = ''; }; j.addEventListener('pointerup', end); j.addEventListener('pointercancel', end); j.addEventListener('lostpointercapture', end); }
+
 // ---------- cockpit (interior view) ----------
 const cockpit = new THREE.Group(); car.add(cockpit);
 const dashTex = canvasTex(512, 256, () => {}), mapTex = canvasTex(256, 144, () => {});
@@ -657,7 +975,8 @@ let steerWheel3D;
   C(new THREE.PlaneGeometry(.42, .19), new THREE.MeshBasicMaterial({ map: dashTex }), -.38, 1.16, -.8, -.3);
   // centre stack: navigation screen, vents, climate buttons
   C(new THREE.BoxGeometry(.34, .3, .05), low, .06, .95, -.72, -.25);
-  C(new THREE.PlaneGeometry(.27, .152), new THREE.MeshBasicMaterial({ map: mapTex }), .06, 1.0, -.69, -.25);
+  C(new THREE.BoxGeometry(.4, .25, .03), black, .1, 1.17, -.74, -.18); C(new THREE.BoxGeometry(.06, .12, .05), low, .1, 1.05, -.76, -.18);
+  C(new THREE.PlaneGeometry(.37, .215), new THREE.MeshBasicMaterial({ map: mapTex }), .1, 1.17, -.7225, -.18);
   for (const x of [-.04, .16]) { const r = C(new THREE.TorusGeometry(.03, .007, 8, 20), silver, x, .87, -.66, -.25); C(new THREE.CircleGeometry(.03, 16), black, x, .87, -.662, -.25); }
   for (let i = 0; i < 4; i++) C(new THREE.BoxGeometry(.04, .018, .015), silver, -.02 + i * .055, .82, -.64, -.25);
   for (const x of [-.8, .78]) { C(new THREE.TorusGeometry(.04, .009, 8, 20), silver, x, .98, -.66, -.1); C(new THREE.CircleGeometry(.04, 16), black, x, .98, -.663, -.1); }
@@ -685,7 +1004,7 @@ let steerWheel3D;
   steerWheel3D = new THREE.Group(); steerWheel3D.position.set(-.38, .97, -.56); steerWheel3D.rotation.x = -.42; cockpit.add(steerWheel3D);
   const col = new THREE.Mesh(new THREE.CylinderGeometry(.04, .055, .32, 14), low); col.rotation.x = Math.PI / 2; col.position.z = -.17; steerWheel3D.add(col);
   const inner = new THREE.Group(); steerWheel3D.add(inner); steerWheel3D.userData.inner = inner;
-  inner.add(new THREE.Mesh(new THREE.TorusGeometry(.185, .03, 14, 48), mat(0x1a1b1e, { roughness: .6 })));
+  inner.add(new THREE.Mesh(new THREE.TorusGeometry(.185, .032, 14, 48), mat(0x1f55a8, { roughness: .55 }))); inner.add(new THREE.Mesh(new THREE.TorusGeometry(.185, .012, 8, 48, Math.PI * .7), mat(0x101114, { roughness: .5 })));
   for (const a of [0, Math.PI, -Math.PI / 2]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.15, .045, .03), low); sp.position.set(Math.cos(a) * .095, Math.sin(a) * .095, 0); sp.rotation.z = a; inner.add(sp); const ac = new THREE.Mesh(new THREE.BoxGeometry(.06, .008, .032), silver); ac.position.set(Math.cos(a) * .11, Math.sin(a) * .11, .002); ac.rotation.z = a; inner.add(ac); }
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(.075, .07, .055, 24), low); hub.rotation.x = Math.PI / 2; inner.add(hub);
   const badge = new THREE.Mesh(new THREE.TorusGeometry(.018, .004, 6, 16), silver); badge.position.z = .03; inner.add(badge);
@@ -774,12 +1093,15 @@ $('cam').addEventListener('click', () => toggleCam());
 // ---------- game state & rules ----------
 const S = {};
 const TASKS = [
-  'حزام، تعديل المرايات، نزّل الهاند بريك، D، غماز يسار وانطلق',
+  'حزام، تعديل المرايات، نزّل الهاند بريك، D وانطلق',
   'لفّ حوالين الجزيرة واتبع الأسهم',
   'الصفّة: ارجع ريوس بين الكونات (غيار R)',
-  'اطلع عالبوابة: غماز يسار، وقوف عالخط، أولوية، ولفّ يسار',
+  'اطلع عالبوابة: غماز يسار، وقوف كامل جوا المربع الأصفر، أولوية، ولفّ يسار',
   'عند المفرق لفّ يسار (غماز) وبالطلعة اوقف على الخط الأصفر',
-  'لفّ يمين (غماز) لآخر الشارع واعمل دوران ثلاثي'
+  'لفّ يمين (غماز) لآخر الشارع واعمل دوران ثلاثي',
+  'الفاحص: «صفّ على اليمين». انتبه لليافطات!',
+  'ارجع للمفرق: اوقف على أول التقاطع (مش بعيد) ولفّ يمين',
+  'الفاحص: «بأول شارع لفّ يمين». اقرأ اليافطات قبل ما تلفّ!'
 ];
 const RULES = {
   hb: ['سقت والهاند بريك مرفوع', 'قبل ما تتحرك نزّل الهاند بريك.'],
@@ -788,9 +1110,9 @@ const RULES = {
   mirrors: ['ما ظبّطت المرايات', 'قبل ما تتحرك لازم تظبّط المرايات الثلاث: الوسطى والجانبيتين.'],
   belt: ['ما ربطت الحزام', 'أول خطوة بالفحص: اربط الحزام، وظبّط المقعد والمرايات قبل ما تتحرك.'],
   noSignal: ['انطلقت بدون غماز', 'قبل ما تتحرك من مكانك شغّل الغماز عشان اللي حواليك يعرفوا إنك طالع.'],
-  noStop: ['ما وقفت عند خط البوابة', 'قبل ما تطلع عالشارع لازم وقوف كامل عند الخط.'],
+  noStop: ['ما وقفت وقوف كامل', 'قبل ما تطلع لازم توقف وقوف كامل (السرعة صفر) جوا المربع الأصفر عند البوابة أو عند خط المفرق.'],
   priorityX: ['ما أعطيت الأولوية', 'السيارات اللي على الشارع الرئيسي إلها الأولوية. استنى لحد ما يفضى.'],
-  wrongTurn: ['لفّيت بالاتجاه الغلط', 'اسمع تعليمات الفاحص: كان لازم تلفّ يسار.'],
+  wrongTurn: ['لفّيت بالاتجاه الغلط', 'اسمع تعليمات الفاحص ولفّ بالاتجاه اللي طلبه.'],
   wrongInd: ['الغماز عكس اللفّة', 'شغّلت غماز بالاتجاه الغلط. الغماز لازم يكون بنفس اتجاه اللفّة.'],
   noIndTurn: ['لفّيت بدون غماز', 'قبل أي تحويلة شغّل الغماز بالاتجاه الصح، بوقت كافي.'],
   noHill: ['ما وقفت على خط الطلوع', 'بالطلوع لازم توقف والسيارة على الخط، وبعدين تطلع بتحكّم.'],
@@ -799,10 +1121,14 @@ const RULES = {
   curb: ['لمست الرصيف', 'لمس الرصيف بالفحص خطأ. خفّف ولفّ الستيرينج بدري.'],
   wall: ['صدمت!', 'الاصطدام بالفحص العملي معناه رسوب مباشر. خفّف وانتبه للمسافات بالمرايات.'],
   car: ['صدمت سيارة!', 'الاصطدام بالفحص العملي معناه رسوب مباشر. راقب المرايات والحساسات.'],
-  speed: ['سرعة زايدة', 'بمنطقة الفحص ما تتجاوز 40 كم/س.']
+  speed: ['سرعة زايدة', 'بمنطقة الفحص ما تتجاوز 40 كم/س.'],
+  noPark: ['صفّيت تحت يافطة ممنوع الوقوف', 'الفاحص ممكن يطلب تصفّ وفي يافطة ممنوع الوقوف. ما بتصفّ تحتها: كمّل لبعد اليافطة (بعد الخط الأصفر) وصفّ هناك.'],
+  ignored: ['ما نفّذت طلب الفاحص', 'لما الفاحص يطلب تصفّ، صفّ على اليمين بأقرب مكان مسموح.'],
+  noEntry: ['دخلت شارع ممنوع الدخول', 'حتى لو الفاحص طلب تلفّ، إذا في يافطة ممنوع الدخول (دائرة حمرا بخط أبيض) ما بتدخل. بتكمّل دغري وبتحكي للفاحص إنه الشارع ممنوع.'],
+  farStop: ['وقفت بعيد عن المفرق', 'وقف على أول التقاطع عند الخط الأبيض، مش قبله بكتير، عشان تشوف السيارات الرايحة والجاية منيح.']
 };
-const COST = { mirrors: 15, wrongSide: 15, belt: 10, wrongInd: 10, hb: 8, cone: 10, noSignal: 10, noStop: 15, priorityX: 15, wrongTurn: 10, noIndTurn: 8, noHill: 12, rollback: 15, offroad: 8, curb: 8, wall: 30, car: 30, speed: 5 };
-function say(t) { try { if (!window.speechSynthesis || !running) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = 1.05; speechSynthesis.speak(u); } catch (_) {} }
+const COST = { mirrors: 15, wrongSide: 15, belt: 10, wrongInd: 10, hb: 8, cone: 10, noSignal: 10, noStop: 15, priorityX: 15, wrongTurn: 10, noIndTurn: 8, noHill: 12, rollback: 15, offroad: 8, curb: 8, wall: 30, car: 30, speed: 5, noPark: 15, ignored: 10, farStop: 10, noEntry: 25 };
+function say(t) { try { if (!window.speechSynthesis || (!running && !WALK)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = 1.05; speechSynthesis.speak(u); } catch (_) {} }
 const GM = [(GATE.a[0] + GATE.b[0]) / 2, (GATE.a[1] + GATE.b[1]) / 2];
 function reset() {
   Object.assign(S, { x: START.x, z: START.z, y: 0, pitch: 0, h: START.h, v: 0, steer: 0, gear: 'P', hb: true, belt: false, mirrors: false, mirAdj: 1, beltA: 0, beltT: 0, look: 0, lookV: 0, said: {}, indT: {}, turnAcc: 0, turnDone: false, calm: 0, yaw: 0, dt: 0, ind: '', indH: 0, task: 0, score: 100, mistakes: [], cool: {}, stopped: false, hillStop: null, done: false, cam: S.cam || 0, t: 0, clips: {}, sk: {}, failReason: '', ri: 0, usedR: false, sig: false, prevIn: true, prevRoad: 'gate' });
@@ -815,9 +1141,9 @@ let toastT = 0;
 const BUF = [];
 function toast(title, sub, ok = false) { const t = $('toast'); t.textContent = ''; t.append(title); if (sub) { const s = document.createElement('small'); s.textContent = sub; t.append(s); } t.className = 'on' + (ok ? ' ok' : ''); toastT = ok ? 1.6 : 3.4; }
 const SKILLS = {
-  prep: { n: 'التجهيز قبل الانطلاق', k: ['mirrors', 'belt', 'hb', 'noSignal'], plan: 'تمرين التجهيز: حزام، هاند بريك، غيار، وغماز قبل كل انطلاقة. مرتين.', drill: { tasks: [0, 1], reps: 2 } },
+  prep: { n: 'التجهيز قبل الانطلاق', k: ['mirrors', 'belt', 'hb'], plan: 'تمرين التجهيز: حزام، هاند بريك، غيار، وغماز قبل كل انطلاقة. مرتين.', drill: { tasks: [0, 1], reps: 2 } },
   ind: { n: 'الغماز', k: ['noIndTurn', 'wrongInd'], plan: 'تمرين لفّات متتالية بدون تذكير من الفاحص، عشان يصير الغماز عادة عندك.', drill: { tasks: [3, 4, 5], reps: 1, hints: false } },
-  pri: { n: 'الأولوية والوقوف', k: ['priorityX', 'noStop', 'wrongTurn'], plan: 'تمرين الطلعة من البوابة 3 مرات مع حركة سير أكثف.', drill: { tasks: [3], reps: 3, dense: true } },
+  pri: { n: 'الأولوية والوقوف', k: ['priorityX', 'noStop', 'wrongTurn', 'farStop', 'noPark', 'ignored', 'noEntry'], plan: 'تمرين الطلعة من البوابة 3 مرات مع حركة سير أكثف.', drill: { tasks: [3], reps: 3, dense: true } },
   ctl: { n: 'التحكم بالسيارة', k: ['speed', 'offroad', 'curb', 'wall', 'car', 'wrongSide'], plan: 'تمرين لفّ حوالين الجزيرة والصفّة مرتين بسرعة هادية.', drill: { tasks: [1, 2], reps: 2 } },
   hill: { n: 'الطلوع والهاند بريك', k: ['noHill', 'rollback'], plan: 'تمرين الوقوف على الطلعة والطلوع بدون رجوع، 3 مرات ورا بعض.', drill: { tasks: [4], reps: 3 } },
   park: { n: 'الصفّة ريوس', k: ['cone'], plan: 'تمرين الصفّة ريوس بين الكونات 3 مرات.', drill: { tasks: [2], reps: 3 } }
@@ -825,7 +1151,7 @@ const SKILLS = {
 const skillOf = k => Object.keys(SKILLS).find(s => SKILLS[s].k.includes(k));
 function skillScores(list) { const sc = {}; for (const s in SKILLS) sc[s] = 100; for (const k of list) { const s = skillOf(k); if (s) sc[s] = Math.max(0, sc[s] - COST[k] * 2); } return sc; }
 let coachT = 0;
-function coach(text) { const c = $('coach'); c.textContent = ''; const b = document.createElement('b'); b.textContent = 'المدرّب الذكي'; c.append(b, text); c.className = 'on'; coachT = Math.max(7, text.length / 9); say(text); }
+function coach(text) { if (text.length > 90) text = text.slice(0, 88) + '…'; const c = $('coach'); c.textContent = ''; const b = document.createElement('b'); b.textContent = 'المدرّب الذكي'; c.append(b, text); c.className = 'on'; coachT = Math.min(5, Math.max(3.5, text.length / 18)); say(text); }
 function mistake(k) {
   if (S.done || S.cool[k] > S.t) return; S.cool[k] = S.t + (k === 'curb' || k === 'offroad' ? 3 : 4);
   S.score -= COST[k]; S.mistakes.push(k); updScore(); toast(RULES[k][0], RULES[k][1]); say(RULES[k][0]); beeps();
@@ -845,7 +1171,7 @@ function drillStart(t) {
   setGearUI(); showTask();
 }
 function nextTask() {
-  S.usedR = false; S.sig = false;
+  S.usedR = false; S.sig = false; S.stopped = false; S.farWarn = false; S.npDone = false; S.nxDone = false;
   if (S.drill) {
     const d = S.drill, i = d.tasks.indexOf(S.task);
     if (i < d.tasks.length - 1) { S.task = d.tasks[i + 1]; toast('ممتاز!', '', true); showTask(); return; }
@@ -857,6 +1183,7 @@ function nextTask() {
 function finish() {
   if (S.done) return; S.done = true;
   setTimeout(() => {
+    try { CUT = null; document.body.classList.remove('cut'); $('cutbox').hidden = true; $('toast').className = ''; $('coach').className = ''; toastT = 0; coachT = 0; } catch (_) {}
     const sc = Math.max(0, S.score), crash = S.mistakes.some(k => k === 'wall' || k === 'car'), pass = sc >= 50 && !crash;
     $('rscore').textContent = sc + '%'; $('rscore').style.color = pass ? 'var(--g)' : 'var(--r)';
     const cert = $('cert'); cert.textContent = '';
@@ -1015,7 +1342,7 @@ function rules() {
   }
   const yt = (S.x - YA[0]) * YU[0] + (S.z - YA[1]) * YU[1], yv = (S.x - YA[0]) * YN[0] + (S.z - YA[1]) * YN[1];
   if (S.task === 0) {
-    if (Math.abs(S.v) > 1) { if (!S.mirrors) mistake('mirrors'); if (!S.belt) mistake('belt'); if (S.ind !== 'l') mistake('noSignal'); nextTask(); }
+    if (Math.abs(S.v) > 1) { if (!S.mirrors) mistake('mirrors'); if (!S.belt) mistake('belt'); nextTask(); }
   } else if (S.task === 1) {
     if (yt > YL - 18 && yv < 0) prompt('isl', 'جهّز غماز يسار، رح تلفّ حوالين الجزيرة وترجع من الجهة الثانية');
     if (yv > 2 && yt < YL - 14) nextTask();
@@ -1027,7 +1354,8 @@ function rules() {
   } else if (S.task === 3) {
     if (dist(GM0) < 30) prompt('g', 'جهّز غماز يسار');
     if (S.ind === 'l' && dist(GM0) < 30) S.sig = true;
-    if (Math.hypot(S.x - (GM[0] + 3.2), S.z - GM[1]) < 2.4 && S.v === 0) { if (!S.stopped) toast('وقوف صحيح', 'تطلّع يمين ويسار قبل ما تطلع', true); S.stopped = true; }
+    const gz0 = Math.min(GATE.a[1], GATE.b[1]) + .6, gz1 = Math.max(GATE.a[1], GATE.b[1]) - .6;
+    if (S.x > GM[0] - 1.6 && S.x < GM[0] + 9.5 && S.z > gz0 && S.z < gz1 && Math.abs(S.v) < .15) { if (!S.stopped) toast('وقوف صحيح', 'تطلّع يمين ويسار قبل ما تطلع', true); S.stopped = true; }
     if (S.prevIn && !inC) { if (!S.stopped) mistake('noStop'); for (const a of AIS) if (a.road === 'main' && Math.hypot(a.car.position.x - GATE_OUT[0], a.car.position.z - GATE_OUT[1]) < 26) { mistake('priorityX'); break; } }
     if (!inC && rn === 'main') { if (S.z > GATE_OUT[1] + 14) nextTask(); else if (S.z < GATE_OUT[1] - 14) { mistake('wrongTurn'); nextTask(); } }
   } else if (S.task === 4) {
@@ -1045,6 +1373,33 @@ function rules() {
     if (dist(R5END) < 32) prompt('end', 'اعمل دوران ثلاثي ورجع');
     const fx = -Math.sin(S.h), fz = -Math.cos(S.h);
     if (S.usedR && dist(R5END) < 45 && fx * -R5DIR[0] + fz * -R5DIR[1] > .92) { toast('دوران ثلاثي ممتاز!', '', true); nextTask(); }
+  } else if (S.task === 6) {
+    const [ns, nd] = npS(S.x, S.z);
+    if (ns > -15 && ns < NPL && Math.abs(nd) < 9) prompt('park', 'صفّ على اليمين لو سمحت');
+    if (S.v === 0 && ns > 0 && ns < NPL && nd > 1.6) {
+      if (ns > NP0 - 2.5 && ns < NP1 + 2) { if (!S.npDone) { S.npDone = true; mistake('noPark'); toast('هون ممنوع الوقوف!', 'كمّل لبعد الخط الأصفر وصفّ هناك'); } }
+      else if (ns >= NP1 + 2 && nd > 2.4) { if (S.t - (S.indT.r ?? -99) > 12) mistake('noIndTurn'); toast(S.npDone ? 'صفّيت بالمكان المسموح' : 'صفّة صح! انتبهت ليافطة ممنوع الوقوف', 'هلأ اطلع وكمّل على المفرق', true); nextTask(); }
+    }
+    if (ns > NPL + 4) { mistake('ignored'); nextTask(); }
+  } else if (S.task === 7) {
+    const [jd, jl] = jsD(S.x, S.z);
+    if (dist(J2) < 50) prompt('j3', 'عند المفرق اوقف على أول التقاطع، وبعدين لفّ يمين');
+    if (dist(J2) < 40 && S.ind === 'r') S.sig = true;
+    if (S.v === 0 && jd > 3 && jd < 34 && Math.abs(jl) < 6) {
+      if (jd < 12.8) { if (!S.stopped) toast('وقوف صح على أول التقاطع', 'تطلّع يمين ويسار وبعدين لفّ', true); S.stopped = true; }
+      else if (!S.farWarn) { S.farWarn = true; mistake('farStop'); }
+    }
+    if (rn === 'diag' && dist(J2) > 14) {
+      const a = ROADS.diag[4], e = (S.x - J2[0]) * (a[0] - J2[0]) + (S.z - J2[1]) * (a[1] - J2[1]);
+      if (!S.stopped) mistake('noStop');
+      if (e < 0) mistake('wrongTurn');
+      nextTask();
+    }
+  } else if (S.task === 8) {
+    const dx = S.x - NX.m[0], dz = S.z - NX.m[1], along = dx * NX.u[0] + dz * NX.u[1], into = dx * NX.r[0] + dz * NX.r[1];
+    if (along > -70 && along < 0) prompt('nx', 'بأول شارع على اليمين لفّ يمين');
+    if (into > 8 && Math.abs(along) < 9 && !S.nxDone) { S.nxDone = true; mistake('noEntry'); toast('الشارع ممنوع الدخول!', 'كان لازم تكمّل دغري'); setTimeout(() => { if (S.task === 8 && !S.done) nextTask(); }, 2500); }
+    if (along > 22 && into < 6 && !S.nxDone) { S.nxDone = true; toast('ممتاز! انتبهت ليافطة ممنوع الدخول', 'الفاحص: «صح، الشارع ممنوع. تمام»', true); say('صح، الشارع ممنوع الدخول. ممتاز'); nextTask(); }
   }
   S.prevIn = inC; S.prevRoad = rn;
 }
@@ -1114,6 +1469,7 @@ let last = performance.now(), running = false, blinkT = 0, dashT = 0, guideT = 0
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (running) step(dt);
+  if (WALK) { car.position.set(S.x, S.y, S.z); car.rotation.y = S.h; cockpit.visible = false; car.userData.ext.visible = true; car.userData.hoodIn.visible = false; walkFrame(dt); if (window._sky) window._sky.position.copy(camera.position); renderer.shadowMap.needsUpdate = true; sun.position.set(camera.position.x - 40, 70, camera.position.z + 30); sun.target.position.set(camera.position.x, 0, camera.position.z); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
   if (CUT) { car.position.set(S.x, S.y, S.z); car.rotation.y = S.h; cockpit.visible = false; car.userData.ext.visible = true; car.userData.hoodIn.visible = false; cutFrame(dt); renderer.shadowMap.needsUpdate = true; sun.position.set(camera.position.x - 40, 70, camera.position.z + 30); sun.target.position.set(camera.position.x, 0, camera.position.z); camera.fov = 50; camera.updateProjectionMatrix(); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
   if (RP) {
     RP.t += dt * .35; RP.ang += dt * .25; const c = RP.clip; let i = c.findIndex(e => e.t >= RP.t); if (i < 0) { i = c.length - 1; if (RP.t > c[i].t + 1.2) RP.t = c[0].t; }
@@ -1192,14 +1548,14 @@ requestAnimationFrame(frame);
     box.hidden = false; } })();
 const fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 60px Cairo'), document.fonts.load('700 50px Cairo')]).catch(() => {}) : Promise.resolve();
 fontsReady.then(drawTextTextures); setTimeout(drawTextTextures, 2500);
-$('start').addEventListener('click', () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (_) {} S.name = $('pname').value.trim(); try { localStorage.setItem('jahiz_name', S.name); } catch (_) {} $('intro').hidden = true; last = performance.now(); startCut(); });
+$('start').addEventListener('click', () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (_) {} S.name = $('pname').value.trim(); try { localStorage.setItem('jahiz_name', S.name); } catch (_) {} $('intro').hidden = true; last = performance.now(); startWalk(); });
 $('cutskip').addEventListener('click', endCut);
 $('again').addEventListener('click', () => { $('res').hidden = true; S.drill = null; reset(); running = true; showTask(); });
+$('redo').addEventListener('click', () => { if (!running) return; $('res').hidden = true; S.drill = null; reset(); running = true; showTask(); toast('بلّشنا من الأول', 'امتحان جديد', true); });
 $('drill').addEventListener('click', () => { const k = $('drill').dataset.skill; $('res').hidden = true; S.drill = null; reset(); S.drill = { skill: k, done: 0, ...SKILLS[k].drill }; if (S.drill.dense) for (const a of AIS) a.v = a.v0 * 1.35; running = true; coach(`جهّزتلك تمرين على «${SKILLS[k].n}» حسب أخطائك.`); drillStart(S.drill.tasks[0]); });
 $('rpBack').addEventListener('click', stopReplay);
 window._S = S; Object.assign(window, { GATE_OUT, route, HA, HU, START, HL, BOXC, YA, YU, YN, finish, startReplay });
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>
