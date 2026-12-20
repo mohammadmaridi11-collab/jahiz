@@ -110,7 +110,7 @@ body.outside #cam{top:10px}
         <path d="M-72-24A80 80 0 0 1 72-24" fill="none" stroke="#23262b" stroke-width="18" stroke-linecap="round"/>
         <rect x="-6" y="-92" width="12" height="16" rx="3" fill="#ffc83d"/>
         <path d="M-78 6L-26 0M78 6L26 0M0 30L0 78" stroke="#2a2d32" stroke-width="20" stroke-linecap="round"/>
-        <circle r="30" fill="#2a2d32"/><circle r="22" fill="#3a3e45"/>
+        <circle r="30" fill="#2a2d32"/><circle r="22" fill="#3a3e45"/><text y="8" text-anchor="middle" font-size="20">📯</text>
       </g></svg>
     </div>
   </div>
@@ -125,7 +125,6 @@ body.outside #cam{top:10px}
   <button class="b ind" id="ind-l" aria-label="غماز يسار"><svg viewBox="0 0 24 24"><path d="M3 12l8-7v4h10v6H11v4z"/></svg></button>
   <button class="b ind" id="ind-r" aria-label="غماز يمين"><svg viewBox="0 0 24 24"><path d="M21 12l-8-7v4H3v6h10v4z"/></svg></button>
   <button class="b" id="mirr" aria-label="تعديل المرايات"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="9" rx="3"/><path d="M16 11h5M19 9l2 2-2 2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
-  <button class="b" id="horn" aria-label="زمور" style="font-size:20px">📯</button>
   <button class="b" id="belt" aria-label="الحزام"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.6"/><path d="M8 9h8l1 7h-2l-.5 6h-5L9 16H7z" opacity=".55"/><path d="M15.8 8.2 7.4 18.6l1.6 1.2 8.4-10.4z"/></svg></button>
 </div>
 <button class="b" id="cam">كاميرا</button><button class="b" id="redo" aria-label="أعد الامتحان من الأول">↺ أعد</button>
@@ -1098,7 +1097,7 @@ for (const id of ['gas', 'brk']) {
 {
   const el = $('wheel'); let lastA = 0;
   const ang = e => { const r = el.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
-  el.addEventListener('pointerdown', e => { e.preventDefault(); wheelHeld = true; lastA = ang(e); try { el.setPointerCapture(e.pointerId); } catch (_) {} });
+  el.addEventListener('pointerdown', e => { e.preventDefault(); { const r = el.getBoundingClientRect(); if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < r.width * .19) { horn(); return; } } wheelHeld = true; lastA = ang(e); try { el.setPointerCapture(e.pointerId); } catch (_) {} });
   el.addEventListener('pointermove', e => { if (!wheelHeld) return; const a = ang(e); let d = a - lastA; if (d > 180) d -= 360; if (d < -180) d += 360; lastA = a; wheelDeg = Math.max(-WMAX, Math.min(WMAX, wheelDeg + d)); });
   const up = () => { wheelHeld = false; };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
@@ -1108,7 +1107,6 @@ $('ind-r').addEventListener('click', () => toggleInd('r'));
 for (const g of GEARS) $('g' + g).addEventListener('click', e => { e.stopPropagation(); setGear(g); });
 $('hb').addEventListener('click', () => toggleHB());
 $('belt').addEventListener('click', () => toggleBelt());
-$('horn').addEventListener('click', () => horn());
 function horn() { if (!running) return; try { if (actx) { const t = actx.currentTime, g = actx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .02); g.gain.setValueAtTime(.16, t + .42); g.gain.exponentialRampToValueAtTime(.0001, t + .52); g.connect(actx.destination); for (const f of [415, 523]) { const o = actx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + .54); } } } catch (_) {}
   const fx = -Math.sin(S.h), fz = -Math.cos(S.h); let any = false;
   for (const a of AIS) { const dx = a.car.position.x - S.x, dz = a.car.position.z - S.z; if (Math.hypot(dx, dz) < 24 && dx * fx + dz * fz > 0) { a.boost = S.t + 6; any = true; } }
