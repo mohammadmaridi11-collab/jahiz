@@ -125,6 +125,7 @@ body.outside #cam{top:10px}
   <button class="b ind" id="ind-l" aria-label="غماز يسار"><svg viewBox="0 0 24 24"><path d="M3 12l8-7v4h10v6H11v4z"/></svg></button>
   <button class="b ind" id="ind-r" aria-label="غماز يمين"><svg viewBox="0 0 24 24"><path d="M21 12l-8-7v4H3v6h10v4z"/></svg></button>
   <button class="b" id="mirr" aria-label="تعديل المرايات"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="9" rx="3"/><path d="M16 11h5M19 9l2 2-2 2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
+  <button class="b" id="horn" aria-label="زمور" style="font-size:20px">📯</button>
   <button class="b" id="belt" aria-label="الحزام"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.6"/><path d="M8 9h8l1 7h-2l-.5 6h-5L9 16H7z" opacity=".55"/><path d="M15.8 8.2 7.4 18.6l1.6 1.2 8.4-10.4z"/></svg></button>
 </div>
 <button class="b" id="cam">كاميرا</button><button class="b" id="redo" aria-label="أعد الامتحان من الأول">↺ أعد</button>
@@ -192,7 +193,7 @@ body:has(#rpbox:not([hidden])) #ctl,body:has(#rpbox:not([hidden])) #side,body:ha
     <ol>
       <li>اربط الحزام، ظبّط المرايات، نزّل الهاند بريك، حطّ D وانطلق</li>
       <li>لفّ حوالين الجزيرة بالساحة</li>
-      <li>الصفّة ريوس بين الكونات</li>
+      <li>الصفّة الجانبية ريوس بين 4 أقماع</li>
       <li>البوابة: وقوف وأولوية ولفّة يسار</li>
       <li>المفرق والطلوع</li>
       <li>لآخر الشارع والدوران الثلاثي</li>
@@ -431,7 +432,7 @@ const DOOR = [];
 // ---------- yard frame (island axis from west end YA to east end YB) ----------
 const YA = P(470, 878), YB = P(690, 962), YL = Math.hypot(YB[0] - YA[0], YB[1] - YA[1]), YU = [(YB[0] - YA[0]) / YL, (YB[1] - YA[1]) / YL];
 const YN = [YU[1], -YU[0]], YS = [-YU[1], YU[0]];                 // north (left of YU) and south
-const BOXC = [YA[0] + YU[0] * 24 + YN[0] * 12.6, YA[1] + YU[1] * 24 + YN[1] * 12.6];   // reverse-parking box (cones)
+const BOXC = [YA[0] + YU[0] * 24 + YN[0] * 7.6, YA[1] + YU[1] * 24 + YN[1] * 7.6];   // reverse-parking box (cones)
 // ---------- licensing centre compound ----------
 {
   const yard = new THREE.Shape(); CMP.forEach(([x, z], i) => i ? yard.lineTo(x, -z) : yard.moveTo(x, -z)); yard.closePath();
@@ -466,12 +467,12 @@ const BOXC = [YA[0] + YU[0] * 24 + YN[0] * 12.6, YA[1] + YU[1] * 24 + YN[1] * 12
   // cones marking the reverse-parking box
   const coneG = new THREE.ConeGeometry(.28, .85, 14); coneG.translate(0, .35, 0); const coneM = mat(0xff6a1a, { roughness: .5 });
   const box2 = (a, b) => [BOXC[0] + YU[0] * a + YN[0] * b, BOXC[1] + YU[1] * a + YN[1] * b];
-  const conePts = []; for (const a of [-2.2, 2.2]) for (const b of [-3.3, -1.1, 1.1, 3.3]) conePts.push(box2(a, b));
+  const conePts = []; for (const a of [-3.4, 3.4]) for (const b of [-1.35, 1.35]) conePts.push(box2(a, b));
   { const im = new THREE.InstancedMesh(coneG, coneM, conePts.length), d = new THREE.Object3D(); conePts.forEach(([x, z], i) => { d.position.set(x, .06, z); d.updateMatrix(); im.setMatrixAt(i, d.matrix); hits.push([x, z, 'cone']); }); im.castShadow = true; scene.add(im); }
-  for (const [a, b, w, l] of [[0, 3.4, 4.6, .16], [-2.3, 0, .16, 6.9], [2.3, 0, .16, 6.9]]) { const [x, z] = box2(a, b); const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); g.rotateY(Math.atan2(YN[0], YN[1])); g.translate(x, .08, z); addG('mark2', g); }
+  for (const [a, b, w, l] of [[0, 1.35, 6.8, .16], [-3.4, 0, .16, 2.7], [3.4, 0, .16, 2.7]]) { const [x, z] = box2(a, b); const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); g.rotateY(Math.atan2(YN[0], YN[1])); g.translate(x, .08, z); addG('mark2', g); }
   // highlight for the parking box (shown during the parking station)
   { const hl = new THREE.Group(); scene.add(hl); window._boxHL = hl;
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 6.7), new THREE.MeshBasicMaterial({ color: 0x2ee07a, transparent: true, opacity: .35, depthWrite: false })); f.rotation.x = -Math.PI / 2; f.rotation.z = -Math.atan2(YN[0], YN[1]); f.position.set(BOXC[0], .09, BOXC[1]); hl.add(f);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 6.6), new THREE.MeshBasicMaterial({ color: 0x2ee07a, transparent: true, opacity: .35, depthWrite: false })); f.rotation.x = -Math.PI / 2; f.rotation.z = -Math.atan2(YU[0], YU[1]); f.position.set(BOXC[0], .09, BOXC[1]); hl.add(f);
     const pt = canvasTex(256, 256, (g) => { g.fillStyle = '#1f5fb4'; g.beginPath(); g.roundRect ? g.roundRect(8, 8, 240, 240, 40) : g.rect(8, 8, 240, 240); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 12; g.strokeRect(28, 28, 200, 200); g.fillStyle = '#fff'; g.font = '900 170px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('P', 128, 138); });
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, depthTest: false })); sp.scale.set(1.8, 1.8, 1); sp.position.set(BOXC[0], 3.6, BOXC[1]); hl.add(sp); window._boxSign = sp;
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.6, 8), new THREE.MeshBasicMaterial({ color: 0x2ee07a, transparent: true, opacity: .6 })); beam.position.set(BOXC[0], 1.5, BOXC[1]); hl.add(beam);
@@ -543,7 +544,7 @@ const yp = (t, v) => [YA[0] + YU[0] * t + YN[0] * v, YA[1] + YU[1] * t + YN[1] *
 for (let t = 10; t < YL; t += 2) route.push(yp(t, -4.6));
 for (let k = 0; k <= 12; k++) { const a = Math.PI * k / 12, c = Math.cos(a), sn = Math.sin(a); route.push([YB[0] + 4.6 * (YS[0] * c + YU[0] * sn), YB[1] + 4.6 * (YS[1] * c + YU[1] * sn)]); }
 for (let t = YL - 2; t > 30; t -= 2) route.push(yp(t, 4.6));
-const RI_BOX = route.length; route.push(yp(24, 4.6), yp(18, 4.6), yp(15.5, 5.6), yp(18.5, 8.5), BOXC);
+const RI_BOX = route.length; route.push(yp(26, 4.6), yp(20, 4.6), yp(16.5, 4.7), yp(19.5, 6.4), BOXC);
 const RI_GATE = route.length; route.push(yp(14, 6), yp(4, 8), [GM0[0] + 6, GM0[1]], [GM0[0] + 2, GM0[1]]);
 route.push(...offsetLine([GATE_OUT, P(372, 880), ...mainS.slice(1), J1], LANE));
 route.push(...offsetLine([J1, ...ROADS.diag.slice(1, 4)], LANE));
@@ -809,6 +810,26 @@ const candidate = makePerson(0x8b9aa8, 0x2b3240, { skin: 0xd8ab82, hair: 0x1c140
 const WAIT = [];
 for (let i = 0; i < 5; i++) { const pp = makePerson([0x8e44ad, 0x16a085, 0xc0392b, 0x34495e, 0xd35400][i], [0x2b3240, 0x3d3d3d, 0x2b3240, 0x4a3b2a, 0x2b3240][i], [{ hijab: 0x6b4a8a, dress: 0x2b2f3a }, { beard: true }, {}, { hijab: 0xd9c9b0, dress: 0x3a3030 }, { beard: true, hair: 0x3a2a1a }][i]); const ang = Math.atan2(DOOR[2] - DOOR[0], DOOR[3] - DOOR[1]); pp.position.set(DOOR[2] + Math.cos(ang) * (i - 2) * 1.1 + Math.sin(ang) * (i % 2), 0, DOOR[3] - Math.sin(ang) * (i - 2) * 1.1 + Math.cos(ang) * (i % 2)); pp.rotation.y = ang + (i - 2) * .3; WAIT.push(pp); }
 
+// ---------- pedestrians crossing at zebra crossings ----------
+const PEDS = [];
+[['main', 8, .45], ['diag', 2, .5], ['r5', 2, .45]].forEach(([rn, i, f], k) => {
+  const L = ROADS[rn], a = L[i], b = L[i + 1]; if (!a || !b) return; const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, nx = -uz, nz = ux, cx = a[0] + dx * f, cz = a[1] + dz * f;
+  for (let s = -4; s <= 4; s++) { const x = cx + nx * s, z = cz + nz * s, g = new THREE.PlaneGeometry(.55, 2.8); g.rotateX(-Math.PI / 2); g.rotateY(Math.atan2(ux, uz)); g.translate(x, rampH(x, z) + .09, z); scene.add(new THREE.Mesh(g, markM)); }
+  const p = makePerson([0x2c6fbb, 0xb03a48, 0x3f8f55][k], [0x2b3240, 0x3d3d3d, 0x4a3b2a][k], [{ beard: true }, { hijab: 0x7a5a8a, dress: 0x2b2f3a }, { hair: 0x3a2a1a }][k]);
+  PEDS.push({ g: p, cx, cz, nx, nz, o: -(RHW + 1.6), dir: 1, wait: 2 + k * 3, ph: 0, hurry: 0 });
+});
+function pedStep(dt) {
+  const W = RHW + 1.6;
+  for (const p of PEDS) {
+    if (p.wait > 0) { p.wait -= dt; walkPose(p.g, 0, 0); }
+    else { const cd = Math.hypot(S.x - (p.cx + p.nx * p.o), S.z - (p.cz + p.nz * p.o));
+      if (Math.abs(p.o) >= W - .01 && cd < 13 && Math.abs(S.v) > 1.2) walkPose(p.g, 0, 0);
+      else { const sp = p.hurry > S.t ? 2.7 : 1.2; p.o += p.dir * sp * dt; p.ph += dt * sp * 4.5; walkPose(p.g, p.ph, 1);
+        if (Math.abs(p.o) >= W) { p.o = Math.sign(p.o) * W; p.dir = -p.dir; p.wait = 5 + Math.random() * 7; } } }
+    const x = p.cx + p.nx * p.o, z = p.cz + p.nz * p.o; p.g.position.set(x, rampH(x, z), z); p.g.rotation.y = Math.atan2(p.nx * p.dir, p.nz * p.dir);
+    if (running && Math.abs(p.o) < RHW && Math.hypot(S.x - x, S.z - z) < 3.4 && Math.abs(S.v) > .8) mistake('ped');
+  }
+}
 // ---------- on foot: walk into the licensing building, queue, then walk to the car ----------
 const IX = 0, IZ = -2600, IN = new THREE.Group(); IN.position.set(IX, 0, IZ); IN.visible = false; scene.add(IN);
 const QS = [[0, -4.3], [0, -3.2], [0, -2.1], [0, -1.0], [0, .1], [0, 1.2]], WIN = [0, -5.55];
@@ -1063,7 +1084,7 @@ const keys = {}, btn = {};
 let wheelDeg = 0, wheelHeld = false;
 const WMAX = 330;
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys[k] = true;
-  if (k === 'q') toggleInd('l'); if (k === 'e') toggleInd('r'); if (k === 'r') toggleGear(); if (k === 'h') toggleHB(); if (k === 'b') toggleBelt(); if (k === 'm') $('mirr').click(); if (k === 'p') setGear('P'); if (k === 'n') setGear('N'); if (k === 'c') toggleCam();
+  if (k === 'q') toggleInd('l'); if (k === 'e') toggleInd('r'); if (k === 'r') toggleGear(); if (k === 'h') toggleHB(); if (k === 'b') toggleBelt(); if (k === 'm') $('mirr').click(); if (k === 'p') setGear('P'); if (k === 'n') setGear('N'); if (k === 'c') toggleCam(); if (k === 'k') horn();
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault(); });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 { let drag = null; const cv = renderer.domElement;
@@ -1087,6 +1108,12 @@ $('ind-r').addEventListener('click', () => toggleInd('r'));
 for (const g of GEARS) $('g' + g).addEventListener('click', e => { e.stopPropagation(); setGear(g); });
 $('hb').addEventListener('click', () => toggleHB());
 $('belt').addEventListener('click', () => toggleBelt());
+$('horn').addEventListener('click', () => horn());
+function horn() { if (!running) return; try { if (actx) { const t = actx.currentTime, g = actx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .02); g.gain.setValueAtTime(.16, t + .42); g.gain.exponentialRampToValueAtTime(.0001, t + .52); g.connect(actx.destination); for (const f of [415, 523]) { const o = actx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + .54); } } } catch (_) {}
+  const fx = -Math.sin(S.h), fz = -Math.cos(S.h); let any = false;
+  for (const a of AIS) { const dx = a.car.position.x - S.x, dz = a.car.position.z - S.z; if (Math.hypot(dx, dz) < 24 && dx * fx + dz * fz > 0) { a.boost = S.t + 6; any = true; } }
+  for (const p of PEDS) if (Math.hypot(p.g.position.x - S.x, p.g.position.z - S.z) < 26) { p.hurry = S.t + 4; any = true; }
+  if (any) toast('📯 بيب بيب!', 'انتبهولك وسرّعوا', true); }
 $('mirr').addEventListener('click', () => { if (S.mirrors) return; S.mirrors = true; S.mirAdj = 0; $('mirr').classList.add('on'); tick(1.2); toast('ظبّطت المرايات', 'هلأ بتشوف وراك وجنبك منيح', true); });
 $('cam').addEventListener('click', () => toggleCam());
 
@@ -1095,7 +1122,7 @@ const S = {};
 const TASKS = [
   'حزام، تعديل المرايات، نزّل الهاند بريك، D وانطلق',
   'لفّ حوالين الجزيرة واتبع الأسهم',
-  'الصفّة: ارجع ريوس بين الكونات (غيار R)',
+  'الصفّة الجانبية: عدّي الأقماع وارجع ريوس، يمين بعدين شمال',
   'اطلع عالبوابة: غماز يسار، وقوف كامل جوا المربع الأصفر، أولوية، ولفّ يسار',
   'عند المفرق لفّ يسار (غماز) وبالطلعة اوقف على الخط الأصفر',
   'لفّ يمين (غماز) لآخر الشارع واعمل دوران ثلاثي',
@@ -1105,6 +1132,7 @@ const TASKS = [
 ];
 const RULES = {
   hb: ['سقت والهاند بريك مرفوع', 'قبل ما تتحرك نزّل الهاند بريك.'],
+  ped: ['ما وقفت للمشاة', 'إذا في حدا بقطع الشارع لازم توقف وتخلّيه يقطع. الزمور للتنبيه بس، مش بدل الوقوف.'],
   cone: ['لمست الكون', 'بالصفّة لمس الكون غلطة. ارجع على مهلك وراقب المرايات.'],
   wrongSide: ['سايق عكس السير', 'خليك دايماً على المسرب اليمين من الشارع، إلا إذا بدك تتجاوز والطريق فاضي.'],
   mirrors: ['ما ظبّطت المرايات', 'قبل ما تتحرك لازم تظبّط المرايات الثلاث: الوسطى والجانبيتين.'],
@@ -1127,7 +1155,7 @@ const RULES = {
   noEntry: ['دخلت شارع ممنوع الدخول', 'حتى لو الفاحص طلب تلفّ، إذا في يافطة ممنوع الدخول (دائرة حمرا بخط أبيض) ما بتدخل. بتكمّل دغري وبتحكي للفاحص إنه الشارع ممنوع.'],
   farStop: ['وقفت بعيد عن المفرق', 'وقف على أول التقاطع عند الخط الأبيض، مش قبله بكتير، عشان تشوف السيارات الرايحة والجاية منيح.']
 };
-const COST = { mirrors: 15, wrongSide: 15, belt: 10, wrongInd: 10, hb: 8, cone: 10, noSignal: 10, noStop: 15, priorityX: 15, wrongTurn: 10, noIndTurn: 8, noHill: 12, rollback: 15, offroad: 8, curb: 8, wall: 30, car: 30, speed: 5, noPark: 15, ignored: 10, farStop: 10, noEntry: 25 };
+const COST = { mirrors: 15, wrongSide: 15, belt: 10, wrongInd: 10, hb: 8, cone: 10, noSignal: 10, noStop: 15, priorityX: 15, wrongTurn: 10, noIndTurn: 8, noHill: 12, rollback: 15, offroad: 8, curb: 8, wall: 30, car: 30, speed: 5, noPark: 15, ignored: 10, farStop: 10, noEntry: 25, ped: 20 };
 function say(t) { try { if (!window.speechSynthesis || (!running && !WALK)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = 1.05; speechSynthesis.speak(u); } catch (_) {} }
 const GM = [(GATE.a[0] + GATE.b[0]) / 2, (GATE.a[1] + GATE.b[1]) / 2];
 function reset() {
@@ -1297,14 +1325,14 @@ function step(dt) {
   if (hit && carHit(S.x, S.z, S.h) && nearHit(nx, nz) >= nearHit(S.x, S.z) - .01) hit = null; // already touching: let the car move away
   if (hit) { S.v = 0; mistake(hit); let bx = 0, bz = 0, bd = 9; for (const p of hits) { const dx = S.x - p[0], dz = S.z - p[1]; if (Math.abs(dx) > 3.5 || Math.abs(dz) > 3.5) continue; const d = Math.hypot(dx, dz); if (d < bd) { bd = d; bx = dx; bz = dz; } } if (bd < 9) { S.x += bx / bd * .12; S.z += bz / bd * .12; } S.h = nh; }
   else { S.x = nx; S.z = nz; S.h = nh; }
-  ai(dt);
+  ai(dt); pedStep(dt);
   rules();
   BUF.push({ t: S.t, x: S.x, z: S.z, y: S.y, h: S.h, p: S.pitch, st: S.steer, ai: AIS.map(a => [a.car.position.x, a.car.position.z, a.car.rotation.y]) }); if (BUF.length > 600) BUF.shift();
 }
 function ai(dt) {
   for (const a of AIS) {
     const [x, z, h] = aiPos(a), fx = -Math.sin(h), fz = -Math.cos(h);
-    let v = a.v; if (Math.hypot(x + fx * 7 - S.x, z + fz * 7 - S.z) < 4.5) v = 0;
+    let v = a.v * (a.boost > S.t ? 2.3 : 1); if (Math.hypot(x + fx * 7 - S.x, z + fz * 7 - S.z) < 4.5) v = 0;
     a.s += v * dt; a.car.position.set(x, rampH(x, z), z); a.car.rotation.y = h;
   }
 }
@@ -1347,10 +1375,10 @@ function rules() {
     if (yt > YL - 18 && yv < 0) prompt('isl', 'جهّز غماز يسار، رح تلفّ حوالين الجزيرة وترجع من الجهة الثانية');
     if (yv > 2 && yt < YL - 14) nextTask();
   } else if (S.task === 2) {
-    prompt('box', 'المربع الأخضر بين الكونات: عدّيه وارجع فيه ريوس');
+    prompt('box', 'صفّة جانبية: عدّي المكان بين الأقماع الأربعة، حط R، لفّ الستيرنج يمين وارجع، وبعدين شمال وصفّ بالنص');
     const dx = S.x - BOXC[0], dz = S.z - BOXC[1], a = dx * YU[0] + dz * YU[1], b = dx * YN[0] + dz * YN[1];
-    const aligned = Math.abs(Math.abs(Math.cos(S.h - Math.atan2(YN[0], YN[1])))) > .965;
-    if (Math.abs(a) < 1.1 && Math.abs(b) < 1.5 && aligned && S.v === 0) { if (!S.usedR) { if (!S.fwdWarn) { S.fwdWarn = true; toast('الصفّة لازم تكون ريوس', 'اطلع وارجع بين الكونات للخلف'); } } else { toast('صفّة ممتازة!', '', true); nextTask(); } }
+    const aligned = Math.abs(Math.cos(S.h - Math.atan2(YU[0], YU[1]))) > .97;
+    if (Math.abs(a) < 1.4 && Math.abs(b) < .6 && aligned && S.v === 0) { if (!S.usedR) { if (!S.fwdWarn) { S.fwdWarn = true; toast('الصفّة لازم تكون ريوس', 'اطلع وارجع بين الكونات للخلف'); } } else { toast('صفّة ممتازة!', '', true); nextTask(); } }
   } else if (S.task === 3) {
     if (dist(GM0) < 30) prompt('g', 'جهّز غماز يسار');
     if (S.ind === 'l' && dist(GM0) < 30) S.sig = true;
