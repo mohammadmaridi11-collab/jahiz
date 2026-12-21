@@ -464,10 +464,11 @@ const BOXC = [YA[0] + YU[0] * 24 + YN[0] * 7.6, YA[1] + YU[1] * 24 + YN[1] * 7.6
   for (let t = 8; t < YL; t += 18) { const [x, z] = isl(t, 0); boxG('pole2', .2, 9, .2, x, 4.5, z); boxG('pole2', .15, .15, 2.4, x, 9, z, Math.atan2(YU[0], YU[1]) + Math.PI / 2); }
   flush('pole2', mat(0x9aa0a6, { metalness: .5, roughness: .4 }), true);
   // cones marking the reverse-parking box
-  const coneG = new THREE.ConeGeometry(.28, .85, 14); coneG.translate(0, .35, 0); const coneM = mat(0xff6a1a, { roughness: .5 });
+  const coneG = new THREE.ConeGeometry(.34, 1.25, 14); coneG.translate(0, .56, 0); const coneM = mat(0xff6a1a, { roughness: .5 });
   const box2 = (a, b) => [BOXC[0] + YU[0] * a + YN[0] * b, BOXC[1] + YU[1] * a + YN[1] * b];
   const conePts = []; for (const a of [-3.4, 3.4]) for (const b of [-1.35, 1.35]) conePts.push(box2(a, b));
-  { const im = new THREE.InstancedMesh(coneG, coneM, conePts.length), d = new THREE.Object3D(); conePts.forEach(([x, z], i) => { d.position.set(x, .06, z); d.updateMatrix(); im.setMatrixAt(i, d.matrix); hits.push([x, z, 'cone']); }); im.castShadow = true; scene.add(im); }
+  { const im = new THREE.InstancedMesh(coneG, coneM, conePts.length), d = new THREE.Object3D(); conePts.forEach(([x, z], i) => { d.position.set(x, .06, z); d.updateMatrix(); im.setMatrixAt(i, d.matrix); hits.push([x, z, 'cone']); }); im.castShadow = true; scene.add(im);
+    const poleG = new THREE.CylinderGeometry(.045, .045, 1.5, 8); poleG.translate(0, 1.9, 0); const pim = new THREE.InstancedMesh(poleG, mat(0xffffff, { map: canvasTex(16, 128, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#e8401c'; g.fillRect(0, i * 16, 16, 16); } }) }), conePts.length); conePts.forEach(([x, z], i) => { d.position.set(x, .06, z); d.updateMatrix(); pim.setMatrixAt(i, d.matrix); }); scene.add(pim); }
   for (const [a, b, w, l] of [[0, 1.35, 6.8, .16], [-3.4, 0, .16, 2.7], [3.4, 0, .16, 2.7]]) { const [x, z] = box2(a, b); const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); g.rotateY(Math.atan2(YN[0], YN[1])); g.translate(x, .08, z); addG('mark2', g); }
   // highlight for the parking box (shown during the parking station)
   { const hl = new THREE.Group(); scene.add(hl); window._boxHL = hl;
@@ -1083,7 +1084,7 @@ const keys = {}, btn = {};
 let wheelDeg = 0, wheelHeld = false;
 const WMAX = 330;
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys[k] = true;
-  if (k === 'q') toggleInd('l'); if (k === 'e') toggleInd('r'); if (k === 'r') toggleGear(); if (k === 'h') toggleHB(); if (k === 'b') toggleBelt(); if (k === 'm') $('mirr').click(); if (k === 'p') setGear('P'); if (k === 'n') setGear('N'); if (k === 'c') toggleCam(); if (k === 'k') horn();
+  if (k === 'q') toggleInd('l'); if (k === 'e') toggleInd('r'); if (k === 'r') toggleGear(); if (k === 'h') toggleHB(); if (k === 'b') toggleBelt(); if (k === 'm') $('mirr').click(); if (k === 'p') setGear('P'); if (k === 'n') setGear('N'); if (k === 'c') toggleCam(); if (k === 'k' || e.code === 'KeyK') horn();
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault(); });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 { let drag = null; const cv = renderer.domElement;
