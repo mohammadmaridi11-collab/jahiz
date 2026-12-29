@@ -29,7 +29,7 @@ jobs:
           (async () => {
             const m = await TwaManifest.fromWebManifest('https://mohammadmaridi11-collab.github.io/jahiz/manifest.json');
             m.packageId = 'io.github.mohammadmaridi11.jahiz';
-            m.launcherName = 'جاهز';
+            m.launcherName = 'درايفر';
             m.orientation = 'landscape';
             m.display = 'fullscreen';
             m.appVersionCode = Number(process.env.VC);
