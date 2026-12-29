@@ -3,28 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>جاهز: حمّل اللعبة</title>
+<title>جاهز: تدريب فحص السواقة</title>
+<link rel="icon" href="icon-192.png">
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#10141c;color:#fff;font-family:Tahoma,Arial,sans-serif;text-align:center}
-.b{max-width:420px;padding:28px}
-h1{font-size:34px;margin:0 0 8px}
-p{color:#b9c2d0;line-height:1.7}
-a.btn{display:block;margin:14px 0;padding:16px;border-radius:14px;background:#ffb000;color:#111;font-weight:700;font-size:18px;text-decoration:none}
-a.alt{background:#2a3242;color:#fff}
+@font-face{font-family:Cairo;font-weight:400;src:url(cairo-arabic-400-normal.woff2);unicode-range:U+0600-06FF}
+@font-face{font-family:Cairo;font-weight:900;src:url(cairo-arabic-900-normal.woff2);unicode-range:U+0600-06FF}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1420;color:#fff;font-family:Cairo,Tahoma,Arial,sans-serif;text-align:center}
+.b{width:100%;max-width:440px;padding:24px 20px}
+img{width:92px;height:92px;border-radius:22px}
+h1{font-size:36px;font-weight:900;margin:8px 0 0}
+p{color:#b9c2d0;line-height:1.7;margin:6px 0}
+.by{color:#ffc83d;font-weight:900;font-size:18px;margin-bottom:20px}
+a{display:block;margin:12px 0;padding:14px;border-radius:14px;background:#22334a;color:#fff;font-weight:900;font-size:19px;text-decoration:none}
+a small{display:block;font-weight:400;font-size:14px;opacity:.85}
+a.on{background:#ffc83d;color:#0b1420}
 </style>
 </head>
 <body>
 <div class="b">
-<h1>🚗 جاهز</h1>
-<p id="msg">عم نجهّز اللعبة لجهازك…</p>
-<a class="btn" id="apk" href="jahiz.apk">📱 نزّل التطبيق للتلفون (أندرويد)</a>
-<a class="btn alt" href="./">💻 العب على اللابتوب / المتصفح</a>
+<img src="icon-192.png" alt="">
+<h1>جاهز</h1>
+<p>لعبة تدريب على الفحص العملي لرخصة السواقة</p>
+<p class="by">تصميم وتطوير: محمد</p>
+<a id="apk" href="jahiz.apk">تطبيق للأندرويد<small>نزّله، افتحه، واكبس «تثبيت»</small></a>
+<a id="web" href="./">متصفح للآيفون واللابتوب<small id="ws">بيفتح مباشرة بدون تنزيل</small></a>
 </div>
 <script>
-var ua=navigator.userAgent||"";
-if(/Android/i.test(ua)){document.getElementById("msg").textContent="تلفون أندرويد: التطبيق عم ينزل. افتحه بعد التنزيل واكبس تثبيت.";setTimeout(function(){location.href="jahiz.apk"},600)}
-else if(/iPhone|iPad|iPod/i.test(ua)){document.getElementById("msg").textContent="آيفون: افتح اللعبة من الزر تحت، ومن زر المشاركة اختار «إضافة إلى الشاشة الرئيسية».";document.getElementById("apk").style.display="none"}
-else{document.getElementById("msg").textContent="لابتوب: اللعبة عم تفتح…";setTimeout(function(){location.href="./"},600)}
+var u=navigator.userAgent||"",ios=/iPhone|iPad|iPod/i.test(u);
+document.getElementById(/Android/i.test(u)?"apk":"web").className="on";
+if(ios)document.getElementById("ws").textContent="افتحها من Safari، ومن زر المشاركة اختار «إضافة إلى الشاشة الرئيسية»";
 </script>
 </body>
 </html>

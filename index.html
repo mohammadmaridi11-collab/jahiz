@@ -49,7 +49,8 @@ body.outside .mf{display:none}
 body.rev #coach{display:none}
 #sens{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:4px;align-items:flex-end;pointer-events:none;opacity:0;transition:opacity .2s;direction:ltr}
 #bird{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(580px,calc(var(--LW) * .46));border-radius:14px;overflow:hidden;background:#0b1420;box-shadow:0 0 0 3px #15171a,0 6px 18px rgba(0,0,0,.45);pointer-events:none;z-index:3}#bird[hidden]{display:none}#bird canvas{display:block;width:100%}#birdT{display:block;padding:6px 10px;text-align:center;font:900 clamp(12px,calc(var(--LH) * .036),19px)/1.35 Cairo,sans-serif;color:#0b1420;background:var(--y)}#bird.ok #birdT{background:var(--g)}#bird.bad #birdT{background:var(--r);color:#fff}body.bird #bC,body.bird #sens{display:none!important}body.bird.short #coach{visibility:hidden}body.narrow #bird{width:calc(var(--LW) - 20px);bottom:auto;top:210px}body.cut #bird{visibility:hidden}
-#resc{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;border:0;border-radius:14px;padding:12px 20px;font:900 16px Cairo,sans-serif;background:var(--y);color:#0b1420;box-shadow:0 4px 16px rgba(0,0,0,.45);pointer-events:auto;cursor:pointer}#resc[hidden],body.cut #resc{display:none}
+#prio{position:fixed;left:50%;transform:translateX(-50%);z-index:5;padding:8px 18px;border-radius:12px;font:900 17px/1.3 Cairo,sans-serif;white-space:nowrap;background:var(--g);color:#0b1420;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}#prio.bad{background:var(--r);color:#fff}#prio[hidden],body.cut #prio{display:none}
+#resc{position:fixed;left:50%;top:60%;transform:translate(-50%,-50%);z-index:6;border:0;border-radius:14px;padding:12px 20px;font:900 16px Cairo,sans-serif;background:var(--y);color:#0b1420;box-shadow:0 4px 16px rgba(0,0,0,.45);pointer-events:auto;cursor:pointer}#resc[hidden],body.cut #resc{display:none}
 #sens.on{opacity:1}#sens i{width:16px;border-radius:4px;background:rgba(255,255,255,.25)}
 #sens b{font:900 13px Cairo,sans-serif;background:var(--glass);padding:2px 8px;border-radius:8px;margin-inline:6px}
 body.narrow #sens{bottom:calc(212px + env(safe-area-inset-bottom))}
@@ -73,6 +74,7 @@ body.narrow #sens{bottom:calc(212px + env(safe-area-inset-bottom))}
     <div id="score" class="pill"><small>الجاهزية</small><span id="sval">100%</span></div>
   </div>
   <div id="toast"></div>
+  <div id="prio" hidden></div>
   <button id="resc" hidden>↩ رجّعني للمسار</button>
   <div id="coach"></div>
   <div id="flash"></div>
@@ -200,6 +202,7 @@ body:has(#rpbox:not([hidden])) #ctl,body:has(#rpbox:not([hidden])) #side,body:ha
 <div class="ov" id="intro">
   <div class="card">
     <h1>تدرّب على <em>منطقة الترخيص</em></h1>
+    <p style="color:var(--y);font-weight:700">تصميم وتطوير: محمد</p>
     <p>بتوصل مركز الترخيص مشي، بتدخل المبنى وبتاخد دورك عند الشباك، وبعدين بتطلع للسيارة الصفرا مع الفاحص. الشوارع مرسومة من صورة القمر الصناعي ومن فيديو حقيقي للفحص. الفاحص بيحكيلك شو تعمل، والأسهم الخضرا على الشارع بتوجّهك.</p>
     <ol>
       <li>اربط الحزام، ظبّط المرايات، نزّل الهاند بريك، حطّ D وانطلق</li>
@@ -208,7 +211,7 @@ body:has(#rpbox:not([hidden])) #ctl,body:has(#rpbox:not([hidden])) #side,body:ha
       <li>البوابة: وقوف وأولوية ولفّة يسار</li>
       <li>المفرق والطلوع</li>
       <li>لآخر الشارع والدوران الثلاثي</li>
-      <li>الصفّة على اليمين (انتبه ليافطة ممنوع الوقوف)</li>
+      <li>كمّل دغري وانتبه ليافطة ممنوع الوقوف</li>
       <li>الوقوف على أول التقاطع واللفّة يمين</li>
       <li>اقرأ اليافطات: مش كل لفّة بيطلبها الفاحص مسموحة</li>
     </ol>
@@ -1204,7 +1207,7 @@ const TASKS = [
   'اطلع عالبوابة: غماز يسار، وقوف كامل جوا المربع الأصفر، أولوية، ولفّ يسار',
   'عند المفرق لفّ يسار (غماز) وبالطلعة اوقف على الخط الأصفر',
   'لفّ يمين (غماز) لآخر الشارع واعمل دوران ثلاثي',
-  'الفاحص: «صفّ على اليمين». انتبه لليافطات!',
+  'كمّل دغري على مهلك. الوقوف هون مش ضروري',
   'ارجع للمفرق: اوقف على أول التقاطع (مش بعيد) ولفّ يمين',
   'الفاحص: «بأول شارع لفّ يمين». اقرأ اليافطات قبل ما تلفّ!'
 ];
@@ -1228,7 +1231,7 @@ const RULES = {
   wall: ['صدمت!', 'الاصطدام بالفحص العملي معناه رسوب مباشر. خفّف وانتبه للمسافات بالمرايات.'],
   car: ['صدمت سيارة!', 'الاصطدام بالفحص العملي معناه رسوب مباشر. راقب المرايات والحساسات.'],
   speed: ['سرعة زايدة', 'بمنطقة الفحص ما تتجاوز 40 كم/س.'],
-  noPark: ['صفّيت تحت يافطة ممنوع الوقوف', 'الفاحص ممكن يطلب تصفّ وفي يافطة ممنوع الوقوف. ما بتصفّ تحتها: كمّل لبعد اليافطة (بعد الخط الأصفر) وصفّ هناك.'],
+  noPark: ['صفّيت تحت يافطة ممنوع الوقوف', 'الفاحص ممكن يطلب تصفّ وفي يافطة ممنوع الوقوف. ما بتوقف تحتها: كمّل لبعد اليافطة (بعد الخط الأصفر).'],
   ignored: ['ما نفّذت طلب الفاحص', 'لما الفاحص يطلب تصفّ، صفّ على اليمين بأقرب مكان مسموح.'],
   noEntry: ['دخلت شارع ممنوع الدخول', 'حتى لو الفاحص طلب تلفّ، إذا في يافطة ممنوع الدخول (دائرة حمرا بخط أبيض) ما بتدخل. بتكمّل دغري وبتحكي للفاحص إنه الشارع ممنوع.'],
   farStop: ['وقفت بعيد عن المفرق', 'وقف على أول التقاطع عند الخط الأبيض، مش قبله بكتير، عشان تشوف السيارات الرايحة والجاية منيح.']
@@ -1282,6 +1285,7 @@ function drillStart(t) {
   setGearUI(); showTask();
 }
 function nextTask() {
+  PR.green = -99;
   S.usedR = false; S.sawEnd = false; S.outBay = false; S.taskT = S.t; S.sig = false; S.stopped = false; S.farWarn = false; S.npDone = false; S.nxDone = false;
   if (S.drill) {
     const d = S.drill, i = d.tasks.indexOf(S.task);
@@ -1438,6 +1442,7 @@ const RESC = { t: 0, ri: 0, off: 0, task: -1, on: false };
 function rescueTick(dt) {
   if (S.task !== RESC.task || S.done || S.ri > RESC.ri || S.ri < RESC.ri - 5) { RESC.task = S.task; RESC.ri = S.ri; RESC.t = 0; if (S.done) RESC.off = 0; }
   let d = 1e9; for (const q of route) d = Math.min(d, (q[0] - S.x) ** 2 + (q[1] - S.z) ** 2);
+  if (PR.txt.startsWith('استنى')) RESC.t = 0;
   RESC.t += dt; RESC.off = d > 300 && !inPoly(S.x, S.z, CMP) && S.task !== 8 ? RESC.off + dt : 0;
   const lost = Math.hypot(route[S.ri][0] - S.x, route[S.ri][1] - S.z) > 40 && S.task > 2 && S.task !== 8;
   const on = running && !S.done && S.task > 0 && (RESC.off > 4 || RESC.t > (lost ? 12 : S.task === 2 ? 90 : 45));
@@ -1456,6 +1461,17 @@ function rescue() {
   S.taskT = S.t; setInd(''); setGearUI(); RESC.t = 0; RESC.off = 0; RESC.ri = S.ri; BP.plan = null; BP.redo = false; showTask(); toast('رجعت للمسار', 'كمّل من هون', true);
 }
 const dist2 = q => Math.hypot(S.x - q[0], S.z - q[1]);
+const PR = { txt: '', green: -99, said: '' };
+function coming(pt, road, far) { let best = null; for (const a of AIS) { if (a.road !== road) continue; const [x, z, hd] = aiPos(a), dx = pt[0] - x, dz = pt[1] - z, d = Math.hypot(dx, dz); if (d > far || dx * -Math.sin(hd) + dz * -Math.cos(hd) < -9) continue; if (!best || d < best.d) best = { d, x, z }; } return best; }
+function prioTick() {
+  let pt = null, road = '';
+  if (running && !S.done && S.task === 3 && dist2(GM0) < 14 && S.outBay) { pt = GATE_OUT; road = 'main'; }
+  else if (running && !S.done && S.task === 7 && jsD(S.x, S.z)[0] < 20 && dist2(J2) < 22 && roadInfo(S.x, S.z)[1] === 'r5') { pt = J2; road = 'diag'; }
+  let t = '', bad = false;
+  if (pt) { const c = coming(pt, road, 34); if (c) { bad = true; const rx = Math.cos(S.h), rz = -Math.sin(S.h), side = (c.x - S.x) * rx + (c.z - S.z) * rz; t = `استنى! سيارة جاية من ${side > 0 ? 'اليمين' : 'الشمال'}: ${Math.max(1, Math.round(c.d))} م`; } else { t = 'الطريق فاضي، اطلع'; PR.green = S.t; } }
+  const el = $('prio'); if (t !== PR.txt) { PR.txt = t; el.hidden = !t; el.textContent = t; el.className = bad ? 'bad' : ''; const k = t.replace(/\d+/g, ''); if (k && k !== PR.said) say(t.replace(/:.*$/, '')); PR.said = k; }
+  if (t) el.style.top = $('top').offsetTop + $('top').offsetHeight + 8 + 'px';
+}
 function prompt(key, text) { if (!S.said[key]) { S.said[key] = true; say(text); toast(text, '', true); } }
 function rules() {
   if (S.done) return;
@@ -1504,7 +1520,7 @@ function rules() {
     if (S.ind === 'l' && dist(GM0) < 30) S.sig = true;
     const gz0 = Math.min(GATE.a[1], GATE.b[1]) + .6, gz1 = Math.max(GATE.a[1], GATE.b[1]) - .6;
     if (S.x > GM[0] - 1.6 && S.x < GM[0] + 9.5 && S.z > gz0 && S.z < gz1 && Math.abs(S.v) < .15) { if (!S.stopped) toast('وقوف صحيح', 'تطلّع يمين ويسار قبل ما تطلع', true); S.stopped = true; }
-    if (S.prevIn && !inC) { if (!S.stopped) mistake('noStop'); for (const a of AIS) if (a.road === 'main' && Math.hypot(a.car.position.x - GATE_OUT[0], a.car.position.z - GATE_OUT[1]) < 26) { mistake('priorityX'); break; } }
+    if (S.prevIn && !inC) { if (!S.stopped) mistake('noStop'); if (S.t - PR.green > 6 && coming(GATE_OUT, 'main', 26)) mistake('priorityX'); }
     if (!inC && rn === 'main') { if (S.z > GATE_OUT[1] + 14) nextTask(); else if (S.z < GATE_OUT[1] - 14) { mistake('wrongTurn'); nextTask(); } }
   } else if (S.task === 4) {
     if (dist(J1) < 45) prompt('j1', 'جهّز غماز يسار، المفرق جاي');
@@ -1525,13 +1541,13 @@ function rules() {
     else tip(turnTip(rn, de, cb));
   } else if (S.task === 6) {
     const [ns, nd] = npS(S.x, S.z);
-    if (ns > -15 && ns < NPL && Math.abs(nd) < 9) prompt('park', 'صفّ على اليمين لو سمحت');
-    if (ns > 0 && ns < NPL) tip(ns > NP1 ? (nd < 1.9 ? 'المكان مسموح. قرّب على اليمين ووقّف' : 'المكان مسموح. وقّف هون') : ns > NP0 - 8 ? 'خطّ أصفر ويافطة: ممنوع الوقوف هون، كمّل لقدّام شوي' : TASKS[6]); else tip(TASKS[6]);
+    if (ns > -15 && ns < NPL && Math.abs(nd) < 9) prompt('park', 'كمّل دغري. مش ضروري توقف هون');
+    if (ns > 0 && ns < NPL) tip(ns > NP1 ? TASKS[6] : ns > NP0 - 8 ? 'خطّ أصفر: ممنوع الوقوف هون، كمّل دغري' : TASKS[6]); else tip(TASKS[6]);
     if (S.v === 0 && ns > 0 && ns < NPL && nd > 1.6) {
-      if (ns > NP0 - 2.5 && ns < NP1 + 2) { if (!S.npDone) { S.npDone = true; mistake('noPark'); toast('هون ممنوع الوقوف!', 'كمّل لبعد الخط الأصفر وصفّ هناك'); } }
-      else if (nd > 1.9) { if (S.t - (S.indT.r ?? -99) > 12) mistake('noIndTurn'); toast(S.npDone ? 'صفّيت بالمكان المسموح' : 'صفّة صح! انتبهت ليافطة ممنوع الوقوف', 'هلأ اطلع وكمّل على المفرق', true); nextTask(); }
+      if (ns > NP0 - 2.5 && ns < NP1 + 2) { if (!S.npDone) { S.npDone = true; mistake('noPark'); toast('هون ممنوع الوقوف!', 'كمّل دغري'); } }
+      else if (nd > 1.9) { toast('وقفت بمكان مسموح', 'هلأ كمّل على المفرق', true); nextTask(); }
     }
-    if (ns > NPL + 4) { mistake('ignored'); nextTask(); }
+    if (ns > NP1 + 8) nextTask();
   } else if (S.task === 7) {
     const [jd, jl] = jsD(S.x, S.z);
     if (dist(J2) < 50) prompt('j3', 'عند المفرق اوقف على أول التقاطع، وبعدين لفّ يمين');
@@ -1661,7 +1677,7 @@ function birdTick(dt) { const q = bayPose(), on = running && !S.done && ((S.task
   for (const k of G) { const x = X(k.a), y = Y(k.b); if (k.d < 1.6) { g.font = '900 30px Cairo, sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.75)'; const ty = k.b > 0 ? y + 40 : y - 34; g.strokeText(k.d.toFixed(1) + ' م', x, ty); g.fillStyle = k.d < .3 ? '#ff8d84' : '#fff'; g.fillText(k.d.toFixed(1) + ' م', x, ty); } }
 }
 function sensors(dt) {
-  birdTick(dt); rescueTick(dt);
+  birdTick(dt); rescueTick(dt); prioTick();
   const c = Math.cos(S.h), s = Math.sin(S.h); let best = 99;
   const front = S.gear !== 'R';
   for (const p of hits) {
