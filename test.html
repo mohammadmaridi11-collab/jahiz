@@ -239,9 +239,10 @@ body:has(#rpbox:not([hidden])) #ctl,body:has(#rpbox:not([hidden])) #side,body:ha
 {
 const $ = id => document.getElementById(id);
 const GEARS = ['P', 'R', 'N', 'D'];
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-const TOUCH = matchMedia('(pointer:coarse)').matches, DPR = devicePixelRatio || 1, PMIN = Math.min(DPR, TOUCH ? 1.5 : .85), PMAX = Math.min(DPR, 2);
-renderer.setPixelRatio(Math.min(DPR, TOUCH ? 1.8 : 1.25));
+const QF = +new URLSearchParams(location.search).get('q') || 0, WEAK = QF === 3 || (() => { try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; g.getExtension('WEBGL_lose_context')?.loseContext(); return /HD Graphics (?:[2-5]\d{3}\b|Family|\()|GMA|Mali-[4T]|Adreno \(TM\) [2-5]\d\d|SwiftShader|Basic Render/i.test(n); } catch (_) { return false; } })();
+const renderer = new THREE.WebGLRenderer({ antialias: !WEAK, powerPreference: 'high-performance' });
+const TOUCH = matchMedia('(pointer:coarse)').matches, DPR = devicePixelRatio || 1, PMIN = Math.min(DPR, TOUCH ? 1.5 : WEAK ? .72 : .85), PMAX = Math.min(DPR, WEAK ? 1 : 2);
+renderer.setPixelRatio(Math.min(DPR, TOUCH ? 1.8 : WEAK ? 1 : 1.25));
 let LW = innerWidth, LH = innerHeight;
 renderer.setSize(LW, LH);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -297,7 +298,7 @@ scene.background = new THREE.Color(0xa9cfee);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false })); scene.add(sky); window._sky = sky;
 }
 scene.fog = new THREE.Fog(0xd3dce2, 160, 1000);
-scene.add(new THREE.HemisphereLight(0xcfe6ff, 0xb8a27a, .32));
+const hemi = new THREE.HemisphereLight(0xcfe6ff, 0xb8a27a, .32); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffedd2, 3.0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -35, right: 35, top: 35, bottom: -35, near: 1, far: 250 }); sun.shadow.bias = -.0006;
 scene.add(sun); scene.add(sun.target);
@@ -343,7 +344,9 @@ function offsetLine(L, off, step = 2) { const R = resample(L, step), out = []; f
 const wrapN = (n, cells, seed) => { const R = new Float32Array(cells * cells); for (let i = 0; i < R.length; i++) R[i] = rnd(); return (x, y) => { const u = x / n * cells, v = y / n * cells, xi = Math.floor(u), yi = Math.floor(v), fx = u - xi, fy = v - yi, a = fx * fx * (3 - 2 * fx), b = fy * fy * (3 - 2 * fy), q = (i, j) => R[((yi + j) % cells + cells) % cells * cells + ((xi + i) % cells + cells) % cells]; return (q(0, 0) * (1 - a) + q(1, 0) * a) * (1 - b) + (q(0, 1) * (1 - a) + q(1, 1) * a) * b; }; };
 // colour + normal pair from one height/colour function; mapped in world space so every road joins seamlessly
 function groundTex(n, fn, k) { const H = new Float32Array(n * n), t = canvasTex(n, n, g => { const im = g.createImageData(n, n), d = im.data, o = [0, 0, 0, 0]; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { fn(x, y, o); const i = y * n + x; d[i * 4] = o[0]; d[i * 4 + 1] = o[1]; d[i * 4 + 2] = o[2]; d[i * 4 + 3] = 255; H[i] = o[3]; } g.putImageData(im, 0, 0); }); t.anisotropy = 8; return [t, hTex(n, h => h.set(H), k)]; }
-function worldMat([map, normalMap], size, o = {}, macro = .22) { const { ns = 1, ...oo } = o, m = new THREE.MeshStandardMaterial({ map, normalMap, normalScale: new THREE.Vector2(ns, ns), roughness: .92, ...oo }); m.onBeforeCompile = s => {
+function worldMat(tx, size, o = {}, macro = .22) { const m = worldMat0(tx, size, o, macro); m.userData.wm = [tx[0], size, o, macro]; return m; }
+function worldLite([map, size, o, macro]) { const { ns, roughness, metalness, ...oo } = o, m = new THREE.MeshLambertMaterial({ map, ...oo }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWP;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvWP = (modelMatrix * vec4(position, 1.)).xz; vMapUv = vWP / ${size.toFixed(2)};`); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWP;').replace('#include <map_fragment>', `#include <map_fragment>\nfloat mc = texture2D(map, vWP * .021).g / max(.05, texture2D(map, vWP * .021, 6.).g); diffuseColor.rgb *= mix(1., clamp(mc, .6, 1.4), ${(macro * 1.5).toFixed(2)});`); }; m.customProgramCacheKey = () => 'wl' + size + macro; return m; }
+function worldMat0([map, normalMap], size, o = {}, macro = .22) { const { ns = 1, ...oo } = o, m = new THREE.MeshStandardMaterial({ map, normalMap, normalScale: new THREE.Vector2(ns, ns), roughness: .92, ...oo }); m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWP;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvWP = (modelMatrix * vec4(position, 1.)).xz; vMapUv = vWP / ${size.toFixed(2)}; vNormalMapUv = vMapUv;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWP;\nfloat hs(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }\nfloat ns2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + 1.), f.x), f.y); }').replace('#include <map_fragment>', `#include <map_fragment>\nfloat mc = ns2(vWP * .13) * .5 + ns2(vWP * .41 + 7.) * .3 + ns2(vWP * 1.3) * .2; diffuseColor.rgb *= 1. + (mc - .5) * ${(macro * 2).toFixed(2)};`); }; m.customProgramCacheKey = () => 'w' + size + macro; return m; }
 const asphT = (() => { const n = 1024, a = wrapN(n, 9), b = wrapN(n, 40), c = wrapN(n, 330), cr = new Uint8Array(n * n);
@@ -1532,8 +1535,10 @@ window._layoutHud = () => { layoutHud(); layoutCoach(); }; window._layoutHud();
 { const rv = cockpit.userData.rvs; rv.material = new THREE.MeshBasicMaterial({ map: mirrors[1].rt.texture }); }
 const mv = new THREE.Vector3(), mt = new THREE.Vector3();
 // quality level: 0 = everything, 3 = weak graphics chip (fewer mirror and shadow updates, no grass)
+function liteWorld() { if (liteWorld.done) return; liteWorld.done = 1; const M = new Map(), keep = new Set([car, cockpit]); hemi.intensity = 1.35; const conv = m => { if (!m || !m.isMeshStandardMaterial) return m; if (M.has(m)) return M.get(m); let n; if (m.userData.wm) n = worldLite(m.userData.wm); else if (m.metalness > .45 || m.isMeshPhysicalMaterial || m === CARG.misc || (m.map && CARG.sedan && ['sedan', 'hatch', 'suv'].some(k => CARG[k].t === m.map))) n = m; else if (m.onBeforeCompile.toString().includes('vWP')) n = m; else { n = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, vertexColors: m.vertexColors, side: m.side, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity }); } M.set(m, n); return n; };
+  const walk = o => { if (keep.has(o)) return; if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material); for (const c of o.children) walk(c); }; walk(scene); for (const m of Object.values(window._cockpitMats)) if (m.normalMap && !/leather/.test(Object.keys(window._cockpitMats).find(k => window._cockpitMats[k] === m))) { m.normalMap = null; m.needsUpdate = true; } for (const m of Object.values(window._cockpitMats)) if (m.envMapIntensity) m.envMapIntensity *= .75; }
 const Q = { t: 0, n: 0, pr: renderer.getPixelRatio(), lv: 0, cap: 9, skip: 2 };
-function setLevel(l) { if (l >= 2 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (l >= 3) { camera.layers.disable(1); } }
+function setLevel(l) { if (l >= 2 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (l >= 3) { camera.layers.disable(1); if (WEAK) liteWorld(); } }
 camera.layers.enable(1);
 function tileWorld(cell = 150) { const v = new THREE.Vector3(), key = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell); let n = 0;
   for (const o of scene.children.slice()) { if (!o.isMesh || o.isSkinnedMesh || o === window._sky || Array.isArray(o.material)) continue; const g = o.geometry; o.updateMatrixWorld(true);
@@ -1592,7 +1597,7 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (running) step(dt);
   peopleTick(dt); carDetail(dt);
-  { const q = Q; q.t += Math.min(.25, (now - (q.l || now)) / 1000); q.l = now; if (++q.n >= 24) { const ms = q.t / q.n * 1000; q.t = q.n = 0; if (q.skip > 0) q.skip--; else { let pr = q.pr; const top = PMAX;
+  { const q = Q; q.t += Math.min(.25, (now - (q.l || now)) / 1000); q.l = now; if (now - (q.l0 || 0) > 600) { q.t = q.n = 0; } q.l0 = now; if (++q.n >= 24) { const ms = q.t / q.n * 1000; q.t = q.n = 0; if (q.skip > 0) q.skip--; else { let pr = q.pr; const top = PMAX;
       if (ms > 25) { if (q.lv < 3 && ms > 30) { q.lv += ms > 55 ? 2 : 1; q.lv = Math.min(3, q.lv); setLevel(q.lv); q.skip = 1; } q.cap = Math.min(q.cap, pr - .02); pr = Math.max(PMIN, pr * Math.max(.85, Math.sqrt(23 / ms))); } else if (ms < 17.6 && pr < Math.min(top, q.cap)) pr = Math.min(top, q.cap, pr + .08);
       if (Math.abs(pr - q.pr) > .02) { q.pr = pr; renderer.setPixelRatio(pr); } } } }
   if (WALK) { car.position.set(S.x, S.y, S.z); car.rotation.y = S.h; cockpit.visible = false; car.userData.ext.visible = true; car.userData.hoodIn.visible = false; walkFrame(dt); if (window._sky) window._sky.position.copy(camera.position); renderer.shadowMap.needsUpdate = true; sun.position.set(camera.position.x - 40, 70, camera.position.z + 30); sun.target.position.set(camera.position.x, 0, camera.position.z); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
@@ -1663,7 +1668,7 @@ function frame(now) {
 }
 reset(); ai(0); camPos.set(S.x, 4, S.z + 9);
 requestAnimationFrame(frame);
-(async () => { await window._assets; try { if (renderer.compileAsync) { cockpit.visible = true; await renderer.compileAsync(scene, camera); } } catch (_) {} await new Promise(r => setTimeout(r, 300)); $('start').disabled = false; $('start').textContent = 'ابدأ الفحص'; })();
+(async () => { await window._assets; if (WEAK) { Q.lv = 3; setLevel(3); } try { if (renderer.compileAsync) { cockpit.visible = true; await renderer.compileAsync(scene, camera); } } catch (_) {} await new Promise(r => setTimeout(r, 300)); $('start').disabled = false; $('start').textContent = 'ابدأ الفحص'; })();
 (() => { let L = null, nm = ''; try { L = JSON.parse(localStorage.getItem('jahiz_last') || 'null'); nm = localStorage.getItem('jahiz_name') || ''; } catch (_) {}
   $('pname').value = nm;
   if (L) { const box = $('last'), d = new Date(L.date), f = x => new Date(x).toLocaleDateString('ar-JO', { weekday: 'long', month: 'long', day: 'numeric' });
