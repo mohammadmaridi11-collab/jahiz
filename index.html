@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-180.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>جاهز: تدريب ميدان الترخيص</title>
+<title>درايفر: تدريب ميدان الترخيص</title>
 <meta name="claude:search" content="لعبة سواقة ثلاثية الأبعاد بالمتصفح، بتسوق فيها من جوا السيارة بستيرينج بتلفّه بإصبعك، داخل ميدان ترخيص محاط بحيطان بيضا ومسار على شكل حدوة وأرصفة صفرا وسودا. بتمر على محطات الفحص العملي: الانطلاق بالغماز، شاخصة قف، الطلوع والاصطفاف، وبتطلعلك نتيجة وأخطاء مشروحة. محاكي قيادة ونموذج أولي لتطبيق تدريب على فحص السواقة.">
 <style>
 @font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(cairo-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
@@ -773,7 +773,7 @@ for (let i = 0; i < 5; i++) { const t = 34 + i * 3.4, x = YA[0] + YU[0] * t + YS
     ['المدرب أبو يزن', 'دروس ليلية ونهاية الأسبوع', '0770000606', '#6f42c1', '#ffffff'],
     ['أكاديمية القيادة الحديثة', 'صفّة • طلعة • دوران ثلاثي', '0790000707', '#0aa2c0', '#0b1f33']
   ];
-  ADS.push(['جاهز • المدرّب الذكي', 'اعرف غلطاتك قبل الفحص', '', '#5a3de0', '#ffc83d'], ['اربط حزامك', 'الحزام أول خطوة بالفحص وبكل مشوار', '', '#0b3a5e', '#7fe3ff']);
+  ADS.push(['درايفر • المدرّب الذكي', 'اعرف غلطاتك قبل الفحص', '', '#5a3de0', '#ffc83d'], ['اربط حزامك', 'الحزام أول خطوة بالفحص وبكل مشوار', '', '#0b3a5e', '#7fe3ff']);
   const adTexs = ADS.map(() => canvasTex(768, 384, () => {}));
   window._drawAds = () => ADS.forEach(([nm, sub, ph, bg, fg], i) => { const g = adTexs[i].image.getContext('2d'), W = 768, H = 384;
     const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, bg); gr.addColorStop(1, '#0a0a12'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -1141,7 +1141,7 @@ function drawMap() {
   g.strokeStyle = '#2ecc71'; g.lineWidth = 3; g.beginPath(); for (let i = S.ri; i < Math.min(route.length, S.ri + 60); i++) { const [x, z] = route[i], px = (x - cx) * sc / 2.2, pz = (z - cz) * sc / 2.2; i === S.ri ? g.moveTo(px, pz) : g.lineTo(px, pz); } g.stroke();
   g.restore();
   g.fillStyle = '#1f6fe5'; g.beginPath(); g.moveTo(W2 / 2, H2 * .62 - 9); g.lineTo(W2 / 2 + 7, H2 * .62 + 7); g.lineTo(W2 / 2, H2 * .62 + 3); g.lineTo(W2 / 2 - 7, H2 * .62 + 7); g.fill();
-  g.fillStyle = 'rgba(14,26,43,.85)'; g.fillRect(0, 0, W2, 22); g.fillStyle = '#fff'; g.font = '700 13px Cairo, sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.fillText('جاهز • المدرّب الذكي', W2 / 2, 15);
+  g.fillStyle = 'rgba(14,26,43,.85)'; g.fillRect(0, 0, W2, 22); g.fillStyle = '#fff'; g.font = '700 13px Cairo, sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.fillText('درايفر • المدرّب الذكي', W2 / 2, 15);
   mapTex.needsUpdate = true;
 }
 function drawDash(kmh, gear, ind, blink) {
@@ -1309,11 +1309,11 @@ function finish() {
       const sk = skillScores(S.mistakes); let weak = null; for (const k in sk) if (sk[k] < 100 && (weak === null || sk[k] < sk[weak])) weak = k;
       const p = document.createElement('div'); p.className = 'paper';
       const st = document.createElement('div'); st.className = 'stamp ' + (pass ? 'p' : 'f'); st.textContent = pass ? 'ناجح' : 'راسب'; p.append(st);
-      const h = document.createElement('h2'); h.textContent = 'ورقة نتيجة الفحص العملي'; const sb = document.createElement('div'); sb.className = 'sub'; sb.textContent = 'جاهز • فحص تجريبي داخل اللعبة'; p.append(h, sb);
+      const h = document.createElement('h2'); h.textContent = 'ورقة نتيجة الفحص العملي'; const sb = document.createElement('div'); sb.className = 'sub'; sb.textContent = 'درايفر • فحص تجريبي داخل اللعبة'; p.append(h, sb);
       const dl = document.createElement('dl'); const row = (a, b) => { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd); };
       row('الاسم', S.name || 'المتقدم'); row('التاريخ', fmt(now)); row('العلامة', sc + ' من 100'); row('النتيجة', pass ? 'ناجح' : 'راسب'); if (reason) row('سبب الرسوب', reason); if (weak) row('نقطة الضعف', SKILLS[weak].n); p.append(dl);
       if (appt) { const ap = document.createElement('div'); ap.className = 'appt'; const b = document.createElement('b'); b.textContent = 'موعد الفحص القادم'; ap.append(b, fmt(appt) + ' • الساعة ' + appt.toLocaleTimeString('ar-JO', { hour: 'numeric', minute: '2-digit' })); p.append(ap); }
-      const w = document.createElement('div'); w.className = 'warn'; w.textContent = 'نموذج تدريبي من لعبة جاهز، مش وثيقة رسمية.'; p.append(w);
+      const w = document.createElement('div'); w.className = 'warn'; w.textContent = 'نموذج تدريبي من لعبة درايفر، مش وثيقة رسمية.'; p.append(w);
       cert.append(p);
       try { localStorage.setItem('jahiz_last', JSON.stringify({ name: S.name || '', date: now.toISOString(), sc, pass, reason, appt: appt ? appt.toISOString() : null, weak })); } catch (_) {}
       say(pass ? 'مبروك، إنت ناجح.' : 'للأسف إنت راسب. موعدك الجاي ' + (appt ? fmt(appt) : ''));
@@ -1328,7 +1328,7 @@ function finish() {
     const sk = skillScores(S.mistakes), bars = $('bars'); bars.textContent = '';
     let weak = null; for (const k in sk) if (weak === null || sk[k] < sk[weak]) weak = k;
     for (const k in SKILLS) { const row = document.createElement('div'); row.className = 'bar' + (k === weak && sk[k] < 100 ? ' weak' : ''); const n = document.createElement('span'); n.textContent = SKILLS[k].n; const t = document.createElement('i'); const f = document.createElement('u'); f.style.width = sk[k] + '%'; t.append(f); const v = document.createElement('em'); v.textContent = sk[k] + '%'; row.append(n, t, v); bars.append(row); }
-    { const T = $('axes'); T.textContent = ''; T.hidden = !!S.drill; if (!S.drill) for (const x of axisMarks(S.mistakes)) { const q = document.createElement('div'); q.className = 'ax' + (x.got == null ? ' na' : x.got < x.max * .5 ? ' bad' : x.got < x.max ? ' mid' : ''); const a = document.createElement('span'), b = document.createElement('b'), c = document.createElement('small'); a.textContent = x.n; c.textContent = x.sub; a.append(c); b.textContent = x.got == null ? '—' : `${x.got} / ${x.max}`; q.append(a, b); T.append(q); } if (!S.drill) { const f = document.createElement('p'); f.className = 'note'; f.textContent = `علامة النجاح بالتدريب ${PASS} من 100، وبالفحص الحقيقي أعلى (75 للخصوصي حسب موتوري الأردن). المحاور والعلامات زي الفحص العملي، والخصم على كل غلطة تقدير من جاهز.`; T.append(f); } }
+    { const T = $('axes'); T.textContent = ''; T.hidden = !!S.drill; if (!S.drill) for (const x of axisMarks(S.mistakes)) { const q = document.createElement('div'); q.className = 'ax' + (x.got == null ? ' na' : x.got < x.max * .5 ? ' bad' : x.got < x.max ? ' mid' : ''); const a = document.createElement('span'), b = document.createElement('b'), c = document.createElement('small'); a.textContent = x.n; c.textContent = x.sub; a.append(c); b.textContent = x.got == null ? '—' : `${x.got} / ${x.max}`; q.append(a, b); T.append(q); } if (!S.drill) { const f = document.createElement('p'); f.className = 'note'; f.textContent = `علامة النجاح بالتدريب ${PASS} من 100، وبالفحص الحقيقي أعلى (75 للخصوصي حسب موتوري الأردن). المحاور والعلامات زي الفحص العملي، والخصم على كل غلطة تقدير من درايفر.`; T.append(f); } }
     const plan = $('plan'), go = $('drill');
     if (sk[weak] < 100) { plan.textContent = `أضعف نقطة عندك: «${SKILLS[weak].n}». ${SKILLS[weak].plan}`; go.hidden = false; go.dataset.skill = weak; go.textContent = `ابدأ التمرين المخصص: ${SKILLS[weak].n}`; }
     else { plan.textContent = 'ما في نقطة ضعف واضحة بهالجولة. كمّل جولات كاملة لحد ما توصل 100% أكثر من مرة.'; go.hidden = true; }
