@@ -823,7 +823,7 @@ const treeSpots = [];
   const okT = treeSpots.filter(([x, z, , yard]) => (yard ? inPoly(x, z, CMP) : !inPoly(x, z, CMP)) && roadInfo(x, z)[0] > RHW + 2.2 && !ROOFS.some(q => Math.hypot(q[0] - x, q[1] - z) < Math.max(q[2], q[3]) / 2 + 1) && !(window._screens || []).some(o => { const w = o.sc.parent.position; return Math.hypot(w.x - x, w.z - z) < 7; }));
   for (const ty of [0, 1]) { const L = okT.filter(t => t[2] === ty), cg = ty ? crown(64, .85, 7.6, .7, 1.35, true) : crown(74, 2.0, 1.55, 3.5, 1.5, false), lm = leaf(ty); lm.vertexColors = true; const A = new THREE.InstancedMesh(cg, lm, L.length), B2 = new THREE.InstancedMesh(ty ? trunk(.16, .06, 5) : trunk(.2, .12, 2.9), bark, L.length), d = new THREE.Object3D(), c = new THREE.Color(); L.forEach(([x, z], i) => { const s = .75 + rnd() * .55; d.position.set(x, Math.max(rampH(x, z), hAt(x, z) - .3), z); d.rotation.y = rnd() * 6.3; d.scale.set(s, s * (.9 + rnd() * .25), s); d.updateMatrix(); A.setMatrixAt(i, d.matrix); B2.setMatrixAt(i, d.matrix); c.setHSL(.24 + rnd() * .05, .12, .82 + rnd() * .16); A.setColorAt(i, c); }); A.castShadow = B2.castShadow = true; scene.add(A, B2); }
   { const gt = canvasTex(128, 128, g => { g.clearRect(0, 0, 128, 128); g.lineWidth = 2.2; for (let i = 0; i < 90; i++) { const x = 64 + (rnd() - .5) * 50, L = rnd(); g.strokeStyle = `rgb(${150 + L * 60 | 0},${138 + L * 50 | 0},${80 + L * 40 | 0})`; g.beginPath(); g.moveTo(x, 128); g.quadraticCurveTo(x + (rnd() - .5) * 16, 70, x + (rnd() - .5) * 80, 14 + rnd() * 60); g.stroke(); } }); const P = [], U = [], N = [], I = []; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3, c = Math.cos(a) * .42, s = Math.sin(a) * .42, q = P.length / 3; P.push(-c, 0, -s, c, 0, s, c, .55, s, -c, .55, -s); U.push(0, 0, 1, 0, 1, 1, 0, 1); for (let i = 0; i < 4; i++) N.push(0, 1, 0); I.push(q, q + 1, q + 2, q, q + 2, q + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I);
-    const S2 = []; for (const n of ['main', 'diag', 'r5', 'east', 'ne', 'west', 'sw']) for (const sd of [-1, 1]) for (const [x, z] of offsetLine(ROADS[n], sd * (RHW + 3), 1.6)) { const px = x + (rnd() - .5) * 7, pz = z + (rnd() - .5) * 7; if (rnd() < .6 && roadInfo(px, pz)[0] > RHW + 2.3 && !inPoly(px, pz, CMP)) S2.push([px, pz]); } const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: gt, alphaTest: .4, side: THREE.DoubleSide, roughness: 1 }), S2.length), d = new THREE.Object3D(); S2.forEach(([x, z], i) => { const s = .5 + rnd() * .9; d.position.set(x, rampH(x, z) - .02, z); d.rotation.y = rnd() * 6; d.scale.setScalar(s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }); scene.add(im); }
+    const S2 = []; for (const n of ['main', 'diag', 'r5', 'east', 'ne', 'west', 'sw']) for (const sd of [-1, 1]) for (const [x, z] of offsetLine(ROADS[n], sd * (RHW + 3), 1.6)) { const px = x + (rnd() - .5) * 7, pz = z + (rnd() - .5) * 7; if (rnd() < .6 && roadInfo(px, pz)[0] > RHW + 2.3 && !inPoly(px, pz, CMP)) S2.push([px, pz]); } const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: gt, alphaTest: .4, side: THREE.DoubleSide, roughness: 1 }), S2.length), d = new THREE.Object3D(); S2.forEach(([x, z], i) => { const s = .5 + rnd() * .9; d.position.set(x, rampH(x, z) - .02, z); d.rotation.y = rnd() * 6; d.scale.setScalar(s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }); im.layers.set(1); scene.add(im); }
 }
 // ---------- people ----------
 const skinM = mat(0xc4946c, { roughness: .7 }), hairM = mat(0x221911, { roughness: .9 });
@@ -856,7 +856,7 @@ function clothTex(n, c1, c2) { const M = PEO.m[n], k = c1 + '_' + c2; if (M.tex[
   const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return M.tex[k] = new THREE.MeshStandardMaterial({ map: t, normalMap: M.nor, roughness: .78 }); }
 const WEAR = { m: [[null, null], [0x2c3a55, 0x8fa9c9], [0x3a3f46, 0x5c7f6a], [0x6b5a45, 0xd9d4c8], [0x23262c, 0x7c2f36]], f: [[null, null], [0x41607f, 0x2b2f3a], [0x7a5a6e, 0x3d3a44], [0x37514a, 0x8a8172]] };
 function dressPerson(g) { const u = g.userData, c = u.cfg; if (u.sk) return; const n = c.fem ? (c.id % 2 ? 'claudia' : 'carla') : 'eric', W = c.o.wear || (c.fem ? WEAR.f : WEAR.m)[c.o.exam ? 0 : c.id % (c.fem ? 4 : 5)], w = n === 'claudia' ? W : W;
-  const m = SkeletonUtils.clone(PEO.m[n].gltf); u.sk = {}; const mt = clothTex(n, w[0], w[1]); m.traverse(o => { if (o.isMesh) { o.material = mt; o.castShadow = true; o.frustumCulled = false; } if (o.isBone) u.sk[o.name] = o; }); g.add(m); u.mdl = m; g.scale.multiplyScalar(c.o.size || .955 + (c.id * 37 % 7) * .008);
+  const m = SkeletonUtils.clone(PEO.m[n].gltf); u.sk = {}; const mt = clothTex(n, w[0], w[1]); let skm; m.traverse(o => { if (o.isMesh) { o.material = mt; o.castShadow = true; skm = o; } if (o.isBone) u.sk[o.name] = o; }); g.add(m); u.mdl = m; g.updateWorldMatrix(true, true); skm.skeleton.update(); skm.computeBoundingSphere(); skm.boundingSphere.radius *= 1.35; skm.frustumCulled = g.parent === scene; g.scale.multiplyScalar(c.o.size || .955 + (c.id * 37 % 7) * .008);
   u.b = PEO.bones.map(b => u.sk[b]); u.hip = u.sk.pelvis.position.clone(); u.t0 = c.id * 1.37; u.an.k = u.an.kt || 0; if (c.o.hijab) addHijab(u, c.o.hijab); }
 function addHijab(u, col) { const hm = mat(col, { roughness: .95, side: THREE.DoubleSide }), hd = u.sk.head, G = new THREE.Group(); // draped scarf: hood + neck wrap, fitted in head space
   const P = [], I = [], nu = 36, nv = 16; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const v = j / nv, a = (i / nu * 2 - 1) * Math.PI, open = Math.exp(-((v - .56) ** 2) / .035) * Math.exp(-(a * a) / .55), th = v * Math.PI * .80, r = .121 + .010 * v + .004 * Math.sin(a * 7 + v * 9) * v; let x = Math.sin(a) * Math.sin(th) * r * .88, y = Math.cos(th) * r * 1.16, z = Math.cos(a) * Math.sin(th) * r * 1.08; if (open > .42) { z -= .055 * (open - .42) / .58; } P.push(x, y, z); }
@@ -865,7 +865,7 @@ function addHijab(u, col) { const hm = mat(col, { roughness: .95, side: THREE.Do
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _yq = new THREE.Quaternion(), _hv = new THREE.Vector3(), _Y = new THREE.Vector3(0, 1, 0); let pplT = 0;
 function samp(c, t, i, out) { const f = ((t % 1) + 1) % 1 * c.n, a = Math.floor(f) % c.n, b = (a + 1) % c.n, nb = PEO.bones.length; out.fromArray(c.q, (a * nb + i) * 4); if (c.n > 1) out.slerp(_pq.fromArray(c.q, (b * nb + i) * 4), f - Math.floor(f)); return out; }
 function peopleTick(dt) { pplT += dt; if (!PEO.ready) return; const C = PEO.clips, cp = camera.position;
-  for (const g of PPL) { if (!g.visible || !g.parent || !g.parent.visible) continue; const u = g.userData, a = u.an; if (g.parent === scene) { const d = Math.hypot(g.position.x - cp.x, g.position.z - cp.z); if (u.done && d > 90) continue; }
+  for (const g of PPL) { if (!g.visible || !g.parent || !g.parent.visible) continue; const u = g.userData, a = u.an; if (g.parent === scene) { const d = Math.hypot(g.position.x - cp.x, g.position.z - cp.z), far = d > (Q.lv > 1 ? 45 : 85); u.mdl.visible = !far; if (u.done && far) continue; }
     a.k += ((a.kt || 0) - a.k) * Math.min(1, dt * 8); if (a.sit && u.done === 2 && !u.live && !u.head.rotation.y) continue; const S0 = a.sit ? C[a.sit] : C.idle, ti = a.sit ? 0 : (pplT + u.t0) / C.idle.dur, tw = a.ph / (Math.PI * 2);
     for (let i = 0; i < u.b.length; i++) { samp(S0, ti, i, _qa); if (!a.sit && a.k > .01) _qa.slerp(samp(C.walk, tw, i, _qb), a.k); u.b[i].quaternion.copy(_qa); }
     u.mdl.position.y = a.sit ? 0 : C.walk.h[Math.floor(((tw % 1) + 1) % 1 * C.walk.n) % C.walk.n] * .9 * a.k;
@@ -1513,7 +1513,7 @@ const mirrors = ['mL', 'mC', 'mR', 'bC'].map((id, i) => {
   const rt = new THREE.WebGLRenderTarget(i === 1 ? 384 : 256, i === 1 ? 112 : i === 3 ? 288 : 160);
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: rt.texture, side: THREE.DoubleSide }));
   hudScene.add(mesh);
-  const cam = new THREE.PerspectiveCamera(i === 1 ? 38 : i === 3 ? 75 : 34, rt.width / rt.height, .1, 600);
+  const cam = new THREE.PerspectiveCamera(i === 1 ? 38 : i === 3 ? 75 : 34, rt.width / rt.height, .1, 170);
   return { id, rt, mesh, cam, el: $(id), side: i === 3 ? 2 : i === 1 ? 0 : i === 0 ? -1 : 1 };
 });
 const MP = { '2': [[0, 1.0, 2.25], [0, -1.6, 8]], '-1': [[-.98, 1.05, -.62], [-3.4, .7, 16]], '0': [[0, 1.42, .6], [0, 1.15, 20]], '1': [[.98, 1.05, -.62], [3.4, .7, 16]] };
@@ -1530,11 +1530,15 @@ function layoutCoach() { const c = $('coach').style, at = el => { let x = 0; for
 window._layoutHud = () => { layoutHud(); layoutCoach(); }; window._layoutHud();
 { const rv = cockpit.userData.rvs; rv.material = new THREE.MeshBasicMaterial({ map: mirrors[1].rt.texture }); }
 const mv = new THREE.Vector3(), mt = new THREE.Vector3();
-let mirFrame = 0;
+// quality level: 0 = everything, 3 = weak graphics chip (fewer mirror and shadow updates, no grass)
+const Q = { t: 0, n: 0, pr: renderer.getPixelRatio(), lv: 0, cap: 9, skip: 2 };
+function setLevel(l) { if (l >= 2 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (l >= 3) { camera.layers.disable(1); } }
+camera.layers.enable(1);
+let mirFrame = 0, mirTurn = 0;
 function renderMirrors() {
-  mirFrame++;
+  mirFrame++; const every = [1, 1, 2, 4][Q.lv], due = mirFrame % every === 0; if (due) mirTurn = (mirTurn + 1) % 3; const turn = [0, -1, 1][mirTurn];
   for (const m of mirrors) {
-    if (m.side === 2) { m.mesh.visible = S.gear === 'R'; if (!m.mesh.visible) continue; } else if ((m.side === 0) !== (mirFrame % 2 === 0)) continue;
+    if (m.side === 2) { m.mesh.visible = S.gear === 'R'; if (!m.mesh.visible || !due) continue; } else if (!due || m.side !== turn) continue;
     const [p, t0] = MP[m.side], t = S.mirrors || m.side === 2 ? t0 : [t0[0] + (m.side === 0 ? 7 : m.side * -6), t0[1] + 9, t0[2]];
     m.cam.position.copy(car.localToWorld(mv.set(...p))); m.cam.lookAt(car.localToWorld(mt.set(...t)));
     cockpit.visible = false; car.userData.ext.visible = m.side !== 0; car.userData.hoodIn.visible = m.side === 0;
@@ -1577,7 +1581,9 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (running) step(dt);
   peopleTick(dt);
-  { const q = frame.q ||= { t: 0, n: 0, pr: renderer.getPixelRatio() }; q.t += Math.min(.2, (now - (q.l || now)) / 1000); q.l = now; if (++q.n >= 50) { const ms = q.t / q.n * 1000; let p = q.pr; if (ms > 27) p = Math.max(.6, p - .12); else if (ms < 18) p = Math.min(Math.min(devicePixelRatio || 1, 1.75), p + .06); if (Math.abs(p - q.pr) > .01) { q.pr = p; renderer.setPixelRatio(p); } if (ms > 40 && q.pr <= .62 && !q.low) { q.low = 1; sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } q.t = q.n = 0; } }
+  { const q = Q; q.t += Math.min(.25, (now - (q.l || now)) / 1000); q.l = now; if (++q.n >= 24) { const ms = q.t / q.n * 1000; q.t = q.n = 0; if (q.skip > 0) q.skip--; else { let pr = q.pr; const top = Math.min(devicePixelRatio || 1, 1.75);
+      if (ms > 25) { if (q.lv < 3 && ms > 30) { q.lv += ms > 55 ? 2 : 1; q.lv = Math.min(3, q.lv); setLevel(q.lv); q.skip = 1; } q.cap = Math.min(q.cap, pr - .02); pr = Math.max(q.lv > 2 ? .55 : .7, pr * Math.max(.75, Math.sqrt(23 / ms))); } else if (ms < 17.6 && pr < Math.min(top, q.cap)) pr = Math.min(top, q.cap, pr + .08);
+      if (Math.abs(pr - q.pr) > .02) { q.pr = pr; renderer.setPixelRatio(pr); } } } }
   if (WALK) { car.position.set(S.x, S.y, S.z); car.rotation.y = S.h; cockpit.visible = false; car.userData.ext.visible = true; car.userData.hoodIn.visible = false; walkFrame(dt); if (window._sky) window._sky.position.copy(camera.position); renderer.shadowMap.needsUpdate = true; sun.position.set(camera.position.x - 40, 70, camera.position.z + 30); sun.target.position.set(camera.position.x, 0, camera.position.z); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
   if (CUT) { car.position.set(S.x, S.y, S.z); car.rotation.y = S.h; cockpit.visible = false; car.userData.ext.visible = true; car.userData.hoodIn.visible = false; cutFrame(dt); renderer.shadowMap.needsUpdate = true; sun.position.set(camera.position.x - 40, 70, camera.position.z + 30); sun.target.position.set(camera.position.x, 0, camera.position.z); camera.fov = 50; camera.updateProjectionMatrix(); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
   if (RP) {
@@ -1635,7 +1641,7 @@ function frame(now) {
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').className = ''; }
   if (coachT > 0) { coachT -= dt; if (coachT <= 0) $('coach').className = ''; }
   document.body.classList.toggle('outside', !inside); document.body.classList.toggle('rev', S.gear === 'R');
-  frame.sh = (frame.sh || 0) + 1; renderer.shadowMap.needsUpdate = !(frame.q && frame.q.pr < .95) || frame.sh % 3 === 0;
+  frame.sh = (frame.sh || 0) + 1; renderer.shadowMap.needsUpdate = frame.sh % [1, 2, 4, 8][Q.lv] === 0 || frame.sh < 4;
   if (inside) renderMirrors();
   cockpit.visible = inside; car.userData.ext.visible = !inside; car.userData.hoodIn.visible = inside;
   renderer.render(scene, camera);
