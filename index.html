@@ -49,6 +49,7 @@ body.outside .mf{display:none}
 body.rev #coach{display:none}
 #sens{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:4px;align-items:flex-end;pointer-events:none;opacity:0;transition:opacity .2s;direction:ltr}
 #bird{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(580px,calc(var(--LW) * .46));border-radius:14px;overflow:hidden;background:#0b1420;box-shadow:0 0 0 3px #15171a,0 6px 18px rgba(0,0,0,.45);pointer-events:none;z-index:3}#bird[hidden]{display:none}#bird canvas{display:block;width:100%}#birdT{display:block;padding:6px 10px;text-align:center;font:900 clamp(12px,calc(var(--LH) * .036),19px)/1.35 Cairo,sans-serif;color:#0b1420;background:var(--y)}#bird.ok #birdT{background:var(--g)}#bird.bad #birdT{background:var(--r);color:#fff}body.bird #bC,body.bird #sens{display:none!important}body.bird.short #coach{visibility:hidden}body.narrow #bird{width:calc(var(--LW) - 20px);bottom:auto;top:210px}body.cut #bird{visibility:hidden}
+#resc{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;border:0;border-radius:14px;padding:12px 20px;font:900 16px Cairo,sans-serif;background:var(--y);color:#0b1420;box-shadow:0 4px 16px rgba(0,0,0,.45);pointer-events:auto;cursor:pointer}#resc[hidden],body.cut #resc{display:none}
 #sens.on{opacity:1}#sens i{width:16px;border-radius:4px;background:rgba(255,255,255,.25)}
 #sens b{font:900 13px Cairo,sans-serif;background:var(--glass);padding:2px 8px;border-radius:8px;margin-inline:6px}
 body.narrow #sens{bottom:calc(212px + env(safe-area-inset-bottom))}
@@ -72,6 +73,7 @@ body.narrow #sens{bottom:calc(212px + env(safe-area-inset-bottom))}
     <div id="score" class="pill"><small>الجاهزية</small><span id="sval">100%</span></div>
   </div>
   <div id="toast"></div>
+  <button id="resc" hidden>↩ رجّعني للمسار</button>
   <div id="coach"></div>
   <div id="flash"></div>
   <div class="mf" id="mL"></div><div class="mf" id="mC"></div><div class="mf" id="mR"></div><div class="mf" id="bC"><svg viewBox="0 0 100 56" preserveAspectRatio="none"><path d="M22 56 36 22M78 56 64 22" stroke="#ffc83d" stroke-width="1.2" fill="none"/><path d="M27 44h46" stroke="#e74c3c" stroke-width="1.2"/><path d="M31 34h38" stroke="#ffc83d" stroke-width="1"/><path d="M34.5 26h31" stroke="#2ecc71" stroke-width="1"/></svg><span>كاميرا الرجوع</span></div>
@@ -1280,7 +1282,7 @@ function drillStart(t) {
   setGearUI(); showTask();
 }
 function nextTask() {
-  S.usedR = false; S.outBay = false; S.taskT = S.t; S.sig = false; S.stopped = false; S.farWarn = false; S.npDone = false; S.nxDone = false;
+  S.usedR = false; S.sawEnd = false; S.outBay = false; S.taskT = S.t; S.sig = false; S.stopped = false; S.farWarn = false; S.npDone = false; S.nxDone = false;
   if (S.drill) {
     const d = S.drill, i = d.tasks.indexOf(S.task);
     if (i < d.tasks.length - 1) { S.task = d.tasks[i + 1]; toast('ممتاز!', '', true); showTask(); return; }
@@ -1398,7 +1400,7 @@ function step(dt) {
   S.v += a * dt;
   if (S.gear === 'P' || S.hb) { const d = (S.gear === 'P' ? 30 : 6) * dt; S.v = Math.abs(S.v) < d ? 0 : S.v - Math.sign(S.v) * d; }
   if (brk || S.done) { const d = 9 * dt; S.v = Math.abs(S.v) < d ? 0 : S.v - Math.sign(S.v) * d; if (Math.abs(S.v) < .05) S.v = 0; }
-  const off = !inPoly(S.x, S.z, CMP) && roadInfo(S.x, S.z)[0] > RHW + .4, drag = (.3 + .02 * S.v * S.v + (off ? 2.5 : 0)) * dt; if (Math.abs(S.pitch) < .02 && !gas && Math.abs(S.v) < drag) S.v = 0; else S.v -= Math.sign(S.v) * Math.min(Math.abs(S.v), drag);
+  const off = !inPoly(S.x, S.z, CMP) && roadInfo(S.x, S.z)[0] > RHW + .4, drag = (.3 + .02 * S.v * S.v + (off ? .9 + .12 * S.v * S.v : 0)) * dt; if (Math.abs(S.pitch) < .02 && !gas && Math.abs(S.v) < drag) S.v = 0; else S.v -= Math.sign(S.v) * Math.min(Math.abs(S.v), drag);
   S.v = Math.max(BP.on || S.task === 2 ? (BP.on && BP.near < .4 ? -.65 : -1.25) : -3.5, Math.min(BP.on ? (BP.near < .4 ? .9 : S.task === 3 ? 2 : 3.2) : 16, S.v));
   const nh = S.h + S.v / 2.6 * Math.tan(S.steer) * dt;
   const [nfx, nfz] = fwd(nh), nx = S.x + nfx * S.v * dt, nz = S.z + nfz * S.v * dt;
@@ -1418,6 +1420,42 @@ function ai(dt) {
     a.s += v * dt; a.car.position.set(x, rampH(x, z), z); a.car.rotation.y = h;
   }
 }
+const back5 = () => -Math.sin(S.h) * -R5DIR[0] - Math.cos(S.h) * -R5DIR[1];
+let tipSaid = '', tipT = 0;
+function tip(t) { if (S.drill && S.drill.hints === false) return; if ($('ttext').textContent === t) return; $('ttext').textContent = t; const k = t.replace(/[\d.]+/g, ''); if (k !== tipSaid && t !== TASKS[S.task] && S.t > tipT) { tipSaid = k; tipT = S.t + 1.2; say(t.replace(/:.*$/, '')); } }
+function turnTip(rn, de, cb) {
+  if (rn !== 'r5') return TASKS[5];
+  if (cb < -.8 && de > 16 && !S.usedR) return de < 90 ? `كمّل لآخر الشارع: باقي ${Math.max(1, Math.round((de - 14) / 5) * 5)} م` : TASKS[5];
+  if (cb > -.8 && de >= 45 && !S.usedR || de >= 70) return 'لسا ما وصلت آخر الشارع. لفّ وارجع كمّل لقدّام';
+  const f = [-Math.sin(S.h), -Math.cos(S.h)], ed = k => roadInfo(S.x + f[0] * k, S.z + f[1] * k)[0] > RHW - .1;
+  if (S.gear === 'R') return ed(-2.7) ? 'وقّف، وحط D' : 'ستيرنج يمين كامل وارجع على مهلك';
+  if (S.gear !== 'D') return 'حط D';
+  if (!S.usedR && cb > -.35 || cb > -.8 && cb < .6 && ed(2.9)) return 'وقّف، وحط R';
+  return S.usedR ? 'ستيرنج شمال كامل واطلع لقدّام' : 'دوران ثلاثي: ستيرنج شمال كامل وامشِ على مهلك';
+}
+// never leave the driver stranded: a button that puts the car back on the route
+const RESC = { t: 0, ri: 0, off: 0, task: -1, on: false };
+function rescueTick(dt) {
+  if (S.task !== RESC.task || S.done || S.ri > RESC.ri || S.ri < RESC.ri - 5) { RESC.task = S.task; RESC.ri = S.ri; RESC.t = 0; if (S.done) RESC.off = 0; }
+  let d = 1e9; for (const q of route) d = Math.min(d, (q[0] - S.x) ** 2 + (q[1] - S.z) ** 2);
+  RESC.t += dt; RESC.off = d > 300 && !inPoly(S.x, S.z, CMP) && S.task !== 8 ? RESC.off + dt : 0;
+  const lost = Math.hypot(route[S.ri][0] - S.x, route[S.ri][1] - S.z) > 40 && S.task > 2 && S.task !== 8;
+  const on = running && !S.done && S.task > 0 && (RESC.off > 4 || RESC.t > (lost ? 12 : S.task === 2 ? 90 : 45));
+  if (on !== RESC.on) { RESC.on = on; $('resc').hidden = !on; if (on) toast('علّقت؟', 'اكبس «رجّعني للمسار»', true); }
+}
+function rescue() {
+  const nearI = (q, a, b) => { let bi = a, bd = 1e9; for (let i = a; i < b; i++) { const d = Math.hypot(route[i][0] - q[0], route[i][1] - q[1]); if (d < bd) { bd = d; bi = i; } } return bi; };
+  const n = route.length, iE = nearI(R5END, RI_GATE, n), iJ1 = nearI(J1, RI_GATE, iE), iJ2 = nearI(J2, iJ1, iE), jB = nearI(J2, iE + 1, n), iN = nearI([NPA[0] - NPU[0] * 12, NPA[1] - NPU[1] * 12], iE + 1, jB);
+  const walk = (i, m, s) => { let L = 0; while (route[i + s] && L < m) { L += Math.hypot(route[i + s][0] - route[i][0], route[i + s][1] - route[i][1]); i += s; } return i; };
+  const t = S.task, i = t === 1 ? 2 : t === 4 ? walk(iJ1, 45, -1) : t === 5 ? (S.sawEnd || dist2(R5END) < 80 ? walk(iE, 26, -1) : walk(iJ2, 35, -1)) : t === 6 ? iN : t === 7 ? walk(jB, 45, -1) : t === 8 ? walk(jB, 18, 1) : -1;
+  let x, z, a;
+  if (i < 0) { [x, z] = t === 2 ? yp(40, 4.6) : yp(14, 4.6); a = Math.atan2(YU[0], YU[1]); let bd = 1e9; route.forEach((q, k) => { const d = Math.hypot(q[0] - x, q[1] - z); if (d < bd) { bd = d; S.ri = k; } }); }
+  else { const q = route[i], w = route[i + 1]; x = q[0]; z = q[1]; a = Math.atan2(-(w[0] - x), -(w[1] - z)); S.ri = i; }
+  for (const c of AIS) for (let k = 0; k < 6; k++) { const [ax, az] = aiPos(c); if (Math.hypot(ax - x, az - z) < 16) c.s += 20; }
+  wheelDeg = 0; Object.assign(S, { x, z, h: a, v: 0, gear: 'D', hb: false, usedR: false, stopped: false, outBay: false, sawEnd: false, turnAcc: 0, turnDone: false, wrongT: 0, prevIn: inPoly(x, z, CMP), prevRoad: roadInfo(x, z)[1] }); if (S.hillStop !== null && t === 4) S.hillStop = null;
+  S.taskT = S.t; setInd(''); setGearUI(); RESC.t = 0; RESC.off = 0; RESC.ri = S.ri; BP.plan = null; BP.redo = false; showTask(); toast('رجعت للمسار', 'كمّل من هون', true);
+}
+const dist2 = q => Math.hypot(S.x - q[0], S.z - q[1]);
 function prompt(key, text) { if (!S.said[key]) { S.said[key] = true; say(text); toast(text, '', true); } }
 function rules() {
   if (S.done) return;
@@ -1481,14 +1519,17 @@ function rules() {
     if (dist(J2) < 45) prompt('j2', 'جهّز غماز يمين');
     if (dist(J2) < 35 && S.ind === 'r') S.sig = true;
     if (dist(R5END) < 32) prompt('end', 'اعمل دوران ثلاثي ورجع');
-    const fx = -Math.sin(S.h), fz = -Math.cos(S.h);
-    if (S.usedR && dist(R5END) < 45 && fx * -R5DIR[0] + fz * -R5DIR[1] > .92) { toast('دوران ثلاثي ممتاز!', '', true); nextTask(); }
+    const de = dist(R5END), cb = back5();
+    if (de < 26) S.sawEnd = true;
+    if (rn === 'r5' && cb > .8 && de < 70 && (S.usedR ? cb > .9 : S.sawEnd || de < 45)) { const g = S.usedR; nextTask(); toast(g ? 'دوران ثلاثي ممتاز!' : 'لفّيت ورجعت', g ? 'كمّل على المحطة اللي بعدها' : 'بالفحص الحقيقي بيطلبوه دوران ثلاثي: لقدّام، ريوس، لقدّام', true); }
+    else tip(turnTip(rn, de, cb));
   } else if (S.task === 6) {
     const [ns, nd] = npS(S.x, S.z);
     if (ns > -15 && ns < NPL && Math.abs(nd) < 9) prompt('park', 'صفّ على اليمين لو سمحت');
+    if (ns > 0 && ns < NPL) tip(ns > NP1 ? (nd < 1.9 ? 'المكان مسموح. قرّب على اليمين ووقّف' : 'المكان مسموح. وقّف هون') : ns > NP0 - 8 ? 'خطّ أصفر ويافطة: ممنوع الوقوف هون، كمّل لقدّام شوي' : TASKS[6]); else tip(TASKS[6]);
     if (S.v === 0 && ns > 0 && ns < NPL && nd > 1.6) {
       if (ns > NP0 - 2.5 && ns < NP1 + 2) { if (!S.npDone) { S.npDone = true; mistake('noPark'); toast('هون ممنوع الوقوف!', 'كمّل لبعد الخط الأصفر وصفّ هناك'); } }
-      else if (ns >= NP1 + 2 && nd > 2.4) { if (S.t - (S.indT.r ?? -99) > 12) mistake('noIndTurn'); toast(S.npDone ? 'صفّيت بالمكان المسموح' : 'صفّة صح! انتبهت ليافطة ممنوع الوقوف', 'هلأ اطلع وكمّل على المفرق', true); nextTask(); }
+      else if (nd > 1.9) { if (S.t - (S.indT.r ?? -99) > 12) mistake('noIndTurn'); toast(S.npDone ? 'صفّيت بالمكان المسموح' : 'صفّة صح! انتبهت ليافطة ممنوع الوقوف', 'هلأ اطلع وكمّل على المفرق', true); nextTask(); }
     }
     if (ns > NPL + 4) { mistake('ignored'); nextTask(); }
   } else if (S.task === 7) {
@@ -1620,7 +1661,7 @@ function birdTick(dt) { const q = bayPose(), on = running && !S.done && ((S.task
   for (const k of G) { const x = X(k.a), y = Y(k.b); if (k.d < 1.6) { g.font = '900 30px Cairo, sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.75)'; const ty = k.b > 0 ? y + 40 : y - 34; g.strokeText(k.d.toFixed(1) + ' م', x, ty); g.fillStyle = k.d < .3 ? '#ff8d84' : '#fff'; g.fillText(k.d.toFixed(1) + ' م', x, ty); } }
 }
 function sensors(dt) {
-  birdTick(dt);
+  birdTick(dt); rescueTick(dt);
   const c = Math.cos(S.h), s = Math.sin(S.h); let best = 99;
   const front = S.gear !== 'R';
   for (const p of hits) {
@@ -1732,6 +1773,7 @@ fontsReady.then(drawTextTextures); setTimeout(drawTextTextures, 2500);
 $('start').addEventListener('click', () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (_) {} S.name = $('pname').value.trim(); try { localStorage.setItem('jahiz_name', S.name); } catch (_) {} $('intro').hidden = true; last = performance.now(); startWalk(); });
 $('cutskip').addEventListener('click', endCut);
 $('again').addEventListener('click', () => { $('res').hidden = true; S.drill = null; reset(); running = true; showTask(); });
+$('resc').addEventListener('click', () => { rescue(); $('resc').blur(); });
 $('redo').addEventListener('click', () => { if (!running) return; $('res').hidden = true; S.drill = null; reset(); running = true; showTask(); toast('بلّشنا من الأول', 'امتحان جديد', true); });
 $('drill').addEventListener('click', () => { const k = $('drill').dataset.skill; $('res').hidden = true; S.drill = null; reset(); S.drill = { skill: k, done: 0, ...SKILLS[k].drill }; if (S.drill.dense) for (const a of AIS) a.v = a.v0 * 1.35; running = true; coach(`جهّزتلك تمرين على «${SKILLS[k].n}» حسب أخطائك.`); drillStart(S.drill.tasks[0]); });
 $('rpBack').addEventListener('click', stopReplay);
